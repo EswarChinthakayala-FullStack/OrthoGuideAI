@@ -1,0 +1,877 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/patients_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_card">
+
+    <!-- Header Section -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:cardElevation="2dp"
+        app:cardCornerRadius="0dp"
+        app:cardBackgroundColor="@color/white"
+        app:strokeWidth="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/cl_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="48dp"
+            android:paddingBottom="16dp">
+
+            <ImageView
+                android:id="@+id/iv_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_chevron_right"
+                android:rotation="180"
+                android:tint="#111827"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical"
+                app:layout_constraintStart_toEndOf="@id/iv_back"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btn_add_patient">
+
+                <TextView
+                    android:id="@+id/tv_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Patients"
+                    android:textColor="#111827"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_add_patient"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="New"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium"
+                app:icon="@drawable/ic_plus_purple"
+                app:iconTint="@color/white"
+                app:iconSize="18dp"
+                app:iconPadding="4dp"
+                app:backgroundTint="#2563EB"
+                app:cornerRadius="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Content Scroller -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:background="#FAFAFA"
+        app:layout_constraintTop_toBottomOf="@id/card_toolbar"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Search Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_search_bar"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_search_grey" />
+
+                <EditText
+                    android:id="@+id/et_search_patients"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:background="@null"
+                    android:hint="Search by name or ID..."
+                    android:textColor="#111827"
+                    android:textColorHint="#9CA3AF"
+                    android:textSize="16sp"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
+            </LinearLayout>
+
+            <!-- Filters -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:clipToPadding="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/filter_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_segment_selected_blue"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:text="All"
+                        android:textColor="#2563EB"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/filter_critical"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_segment_unselected"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:text="Critical"
+                        android:textColor="#64748B"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/filter_attention"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_segment_unselected"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:text="Attention"
+                        android:textColor="#64748B"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/filter_on_track"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_segment_unselected"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:text="On Track"
+                        android:textColor="#64748B"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="24dp">
+
+                <!-- Patient 1: Robert Chen -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_patient_1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F1F5F9">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:id="@+id/fl_avatar_1"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_circle_light_blue"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_user_silhouette"
+                                android:tint="#2563EB" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_name_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:text="Robert Chen"
+                            android:textColor="#111827"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/fl_avatar_1"
+                            app:layout_constraintTop_toTopOf="@id/fl_avatar_1" />
+
+                        <TextView
+                            android:id="@+id/tv_status_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tag_attention_yellow"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
+                            android:text="ATTENTION"
+                            android:textColor="#B45309"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_1"
+                            app:layout_constraintEnd_toStartOf="@id/iv_arrow_1"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_1" />
+
+                        <ImageView
+                            android:id="@+id/iv_arrow_1"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="#CBD5E1"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_1"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_1" />
+
+                        <TextView
+                            android:id="@+id/tv_id_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="ID: 100982300"
+                            android:textColor="#9CA3AF"
+                            android:textSize="14sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_1"
+                            app:layout_constraintTop_toBottomOf="@id/tv_name_1" />
+
+                        <TextView
+                            android:id="@+id/tv_stage_tag_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_grey"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="Debonding &amp; Retention"
+                            android:textColor="#475569"
+                            android:textSize="12sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_1"
+                            app:layout_constraintTop_toBottomOf="@id/tv_id_1" />
+
+                        <LinearLayout
+                            android:id="@+id/ll_appt_status_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_yellow"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_1"
+                            app:layout_constraintTop_toBottomOf="@+id/tv_stage_tag_1">
+                            <ImageView
+                                android:id="@+id/iv_appt_icon_1"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:src="@drawable/ic_clock_outline"
+                                android:tint="#D97706" />
+                            <TextView
+                                android:id="@+id/tv_appt_status_1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="No appointment scheduled"
+                                android:textColor="#D97706"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Patient 2: James Wilson -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_patient_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F1F5F9">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:id="@+id/fl_avatar_2"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_circle_light_blue"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_user_silhouette"
+                                android:tint="#2563EB" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_name_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:text="James Wilson"
+                            android:textColor="#111827"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/fl_avatar_2"
+                            app:layout_constraintTop_toTopOf="@id/fl_avatar_2" />
+
+                        <TextView
+                            android:id="@+id/tv_status_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tag_red"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
+                            android:text="CRITICAL"
+                            android:textColor="#991B1B"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_2"
+                            app:layout_constraintEnd_toStartOf="@id/iv_arrow_2"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_2" />
+
+                        <ImageView
+                            android:id="@+id/iv_arrow_2"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="#CBD5E1"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_2"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_2" />
+
+                        <TextView
+                            android:id="@+id/tv_id_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="ID: 100982100"
+                            android:textColor="#9CA3AF"
+                            android:textSize="14sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_2"
+                            app:layout_constraintTop_toBottomOf="@id/tv_name_2" />
+
+                        <TextView
+                            android:id="@+id/tv_stage_tag_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_grey"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="Bonding / First Trays"
+                            android:textColor="#475569"
+                            android:textSize="12sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_2"
+                            app:layout_constraintTop_toBottomOf="@id/tv_id_2" />
+
+                        <LinearLayout
+                            android:id="@+id/ll_appt_status_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_yellow"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_2"
+                            app:layout_constraintTop_toBottomOf="@+id/tv_stage_tag_2">
+                            <ImageView
+                                android:id="@+id/iv_appt_icon_2"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:src="@drawable/ic_clock_outline"
+                                android:tint="#D97706" />
+                            <TextView
+                                android:id="@+id/tv_appt_status_2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="No appointment scheduled"
+                                android:textColor="#D97706"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Patient 3: Sarah Anderson -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_patient_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F1F5F9">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:id="@+id/fl_avatar_3"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_circle_light_blue"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_user_silhouette"
+                                android:tint="#2563EB" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_name_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:text="Sarah Anderson"
+                            android:textColor="#111827"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/fl_avatar_3"
+                            app:layout_constraintTop_toTopOf="@id/fl_avatar_3" />
+
+                        <TextView
+                            android:id="@+id/tv_status_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tag_green"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
+                            android:text="ON TRACK"
+                            android:textColor="#065F46"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_3"
+                            app:layout_constraintEnd_toStartOf="@id/iv_arrow_3"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_3" />
+
+                        <ImageView
+                            android:id="@+id/iv_arrow_3"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="#CBD5E1"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_3"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_3" />
+
+                        <TextView
+                            android:id="@+id/tv_id_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="ID: 100982200"
+                            android:textColor="#9CA3AF"
+                            android:textSize="14sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_3"
+                            app:layout_constraintTop_toBottomOf="@id/tv_name_3" />
+
+                        <TextView
+                            android:id="@+id/tv_stage_tag_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_grey"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="Alignment Phase"
+                            android:textColor="#475569"
+                            android:textSize="12sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_3"
+                            app:layout_constraintTop_toBottomOf="@id/tv_id_3" />
+
+                        <LinearLayout
+                            android:id="@+id/ll_appt_status_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_yellow"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_3"
+                            app:layout_constraintTop_toBottomOf="@+id/tv_stage_tag_3">
+                            <ImageView
+                                android:id="@+id/iv_appt_icon_3"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:src="@drawable/ic_clock_outline"
+                                android:tint="#D97706" />
+                            <TextView
+                                android:id="@+id/tv_appt_status_3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="No appointment scheduled"
+                                android:textColor="#D97706"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Patient 4: Emily Davis -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_patient_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F1F5F9">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:id="@+id/fl_avatar_4"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_circle_light_blue"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_user_silhouette"
+                                android:tint="#2563EB" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_name_4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:text="Emily Davis"
+                            android:textColor="#111827"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/fl_avatar_4"
+                            app:layout_constraintTop_toTopOf="@id/fl_avatar_4" />
+
+                        <TextView
+                            android:id="@+id/tv_status_4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tag_green"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
+                            android:text="ON TRACK"
+                            android:textColor="#065F46"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_4"
+                            app:layout_constraintEnd_toStartOf="@id/iv_arrow_4"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_4" />
+
+                        <ImageView
+                            android:id="@+id/iv_arrow_4"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="#CBD5E1"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_4"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_4" />
+
+                        <TextView
+                            android:id="@+id/tv_id_4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="ID: 100982400"
+                            android:textColor="#9CA3AF"
+                            android:textSize="14sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_4"
+                            app:layout_constraintTop_toBottomOf="@id/tv_name_4" />
+
+                        <TextView
+                            android:id="@+id/tv_stage_tag_4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_grey"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="Bite Correction"
+                            android:textColor="#475569"
+                            android:textSize="12sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_4"
+                            app:layout_constraintTop_toBottomOf="@id/tv_id_4" />
+
+                        <LinearLayout
+                            android:id="@+id/ll_appt_status_4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_yellow"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_4"
+                            app:layout_constraintTop_toBottomOf="@+id/tv_stage_tag_4">
+                            <ImageView
+                                android:id="@+id/iv_appt_icon_4"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:src="@drawable/ic_clock_outline"
+                                android:tint="#D97706" />
+                            <TextView
+                                android:id="@+id/tv_appt_status_4"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="No appointment scheduled"
+                                android:textColor="#D97706"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+                
+                <!-- Patient 5: Michael Brown -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_patient_5"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F1F5F9">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="16dp">
+
+                        <FrameLayout
+                            android:id="@+id/fl_avatar_5"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_circle_light_blue"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_user_silhouette"
+                                android:tint="#2563EB" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tv_name_5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:text="Michael Brown"
+                            android:textColor="#111827"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toEndOf="@id/fl_avatar_5"
+                            app:layout_constraintTop_toTopOf="@id/fl_avatar_5" />
+
+                        <TextView
+                            android:id="@+id/tv_status_5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tag_green"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp"
+                            android:text="ON TRACK"
+                            android:textColor="#065F46"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_5"
+                            app:layout_constraintEnd_toStartOf="@id/iv_arrow_5"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_5" />
+
+                        <ImageView
+                            android:id="@+id/iv_arrow_5"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="#CBD5E1"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/tv_name_5"
+                            app:layout_constraintBottom_toBottomOf="@id/tv_name_5" />
+
+                        <TextView
+                            android:id="@+id/tv_id_5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="ID: 100982500"
+                            android:textColor="#9CA3AF"
+                            android:textSize="14sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_5"
+                            app:layout_constraintTop_toBottomOf="@id/tv_name_5" />
+
+                        <TextView
+                            android:id="@+id/tv_stage_tag_5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_grey"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="Finishing &amp; Detailing"
+                            android:textColor="#475569"
+                            android:textSize="12sp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_5"
+                            app:layout_constraintTop_toBottomOf="@id/tv_id_5" />
+
+                        <LinearLayout
+                            android:id="@+id/ll_appt_status_5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_tag_yellow"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            app:layout_constraintStart_toStartOf="@id/tv_name_5"
+                            app:layout_constraintTop_toBottomOf="@+id/tv_stage_tag_5">
+                            <ImageView
+                                android:id="@+id/iv_appt_icon_5"
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:src="@drawable/ic_clock_outline"
+                                android:tint="#D97706" />
+                            <TextView
+                                android:id="@+id/tv_appt_status_5"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="No appointment scheduled"
+                                android:textColor="#D97706"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Bottom Nav Bar -->
+    <LinearLayout
+        android:id="@+id/bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="84dp"
+        android:paddingBottom="12dp"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:elevation="16dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- Dashboard -->
+        <LinearLayout
+            android:id="@+id/nav_dashboard"
+            style="@style/BottomNavTab">
+            <ImageView style="@style/BottomNavIcon" android:src="@drawable/ic_dashboard_grid" />
+            <TextView style="@style/BottomNavText" android:text="Dashboard" />
+        </LinearLayout>
+
+        <!-- Patients -->
+        <LinearLayout
+            android:id="@+id/nav_patients"
+            style="@style/BottomNavTab">
+            <ImageView style="@style/BottomNavIcon" android:src="@drawable/ic_patients_nav" android:tint="#2563EB" />
+            <TextView style="@style/BottomNavText" android:text="Patients" android:textColor="#2563EB" android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Schedule -->
+        <LinearLayout
+            android:id="@+id/nav_schedule"
+            style="@style/BottomNavTab">
+            <ImageView style="@style/BottomNavIcon" android:src="@drawable/ic_calendar_outline" />
+            <TextView style="@style/BottomNavText" android:text="Schedule" />
+        </LinearLayout>
+
+        <!-- Profile -->
+        <LinearLayout
+            android:id="@+id/nav_profile"
+            style="@style/BottomNavTab">
+            <ImageView style="@style/BottomNavIcon" android:src="@drawable/ic_profile_nav" />
+            <TextView style="@style/BottomNavText" android:text="Profile" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

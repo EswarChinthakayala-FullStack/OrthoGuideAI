@@ -1,0 +1,52 @@
+# Root .gitignore for OrthoGuide AI Project
+
+# --- OS Specific ---
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+Backend/app.log
+
+# --- Python / Backend ---
+Backend/venv/
+Backend/__pycache__/
+Backend/*.py[cod]
+Backend/.env
+Backend/instance/
+
+# --- Node.js / Frontend ---
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# --- Android / MobileApp ---
+MobileApp/.gradle/
+MobileApp/build/
+MobileApp/app/build/
+MobileApp/.idea/
+MobileApp/.kotlin/
+MobileApp/*.iml
+MobileApp/local.properties
+MobileApp/captures/
+MobileApp/.externalNativeBuild/
+MobileApp/.cxx/
+
+# --- Databases ---
+# orthoguide.sql  # Usually keep the main schema but ignore direct dumps if needed
+*.sqlite
+*.db
+
+# --- Miscellaneous ---
+.idea/
+.vscode/
+*.swp
+*.bak
+*.tmp
