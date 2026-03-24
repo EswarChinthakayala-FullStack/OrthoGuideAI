@@ -2,7 +2,6 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: 'http://127.0.0.1:5001',
-  withCredentials: true,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -10,12 +9,16 @@ const api = axios.create({
 
 // Auth APIs
 export const loginUser = (credentials) => api.post('/login', credentials);
+export const getPublicStats = () => api.get('/public/stats');
+export const changePassword = (data) => api.post('/change_password', data);
 export const getPatientProfileData = (id) => api.get(`/patient/profile/${id}`);
 export const getPatientDashboardData = (id) => api.get(`/patient/dashboard/${id}`);
 export const patientChatbot = (data) => api.post('/patient/chatbot', { message: data.message, patient_id: data.patient_id });
 export const getChatHistory = (id) => api.get(`/patient/chat_history/${id}`);
 export const getPatientProfile = (id) => api.get(`/patient/profile/${id}`);
 export const getClinicianProfile = (id) => api.get(`/clinician/profile/${id}`);
+export const getAdminProfile = (id) => api.get(`/admin/profile/${id}`);
+export const updatePatientProfile = (data) => api.post('/patient/update_profile', data);
 
 // Dashboard APIs
 export const reportIssue = (data) => api.post('/patient/report_issue', data);
@@ -36,8 +39,10 @@ export const updateAdminProfile = (data) => api.post('/admin/profile/update', da
 export const getAnalyticsOverview = () => api.get('/admin/analytics/overview');
 export const getSystemAlerts = () => api.get('/admin/system_alerts');
 export const resolveSystemAlert = (id) => api.post(`/admin/system_alerts/resolve/${id}`);
-export const getPatientNotifications = (userId) => api.get(`/patient/notifications/${userId}`);
-export const markNotificationRead = (id) => api.post(`/patient/notification/read/${id}`);
+export const getPatientNotifications = (userId, role = "patient") => api.get(`/patient/notifications/${userId}?role=${role}`);
+export const markNotificationRead = (id) => api.post(`/notification/read/${id}`);
+export const markAllNotificationsRead = (data) => api.post('/notification/read_all', data);
+export const getUnreadNotificationsCount = (userId, role) => api.get(`/notifications/unread_count/${userId}/${role}`);
 export const getNotificationSettings = (patientId) => api.get(`/patient/notification/settings/${patientId}`);
 export const updateNotificationSettings = (data) => api.post('/patient/notification/settings', data);
 

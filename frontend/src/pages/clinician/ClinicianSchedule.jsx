@@ -156,9 +156,7 @@ export default function ClinicianSchedule({ user }) {
                   >
                     <Edit size={14} /> Reschedule
                   </button>
-                  <button className="px-3 py-2 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg text-xs font-medium transition-colors flex items-center gap-1">
-                    <Video size={14} /> Start
-                  </button>
+
                 </div>
               </div>
             ))}

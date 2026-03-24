@@ -1,7 +1,18 @@
 import { useState, useEffect } from "react"
-import { Bell, Lock, Save, Loader2 } from "lucide-react"
+import { Bell, Lock, Save, Loader2, Key } from "lucide-react"
 import { toast } from "sonner"
-import { getNotificationSettings, updateNotificationSettings } from "@/api"
+import { getNotificationSettings, updateNotificationSettings, changePassword } from "@/api"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 export default function SettingsPage({ user, role }) {
   const [loading, setLoading] = useState(true)
@@ -12,6 +23,15 @@ export default function SettingsPage({ user, role }) {
     oral_hygiene: true,
     appliance_care: true,
     appointment: true
+  })
+
+  // Change Password State
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
+  const [isPasswordUpdating, setIsPasswordUpdating] = useState(false)
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
   })
 
   useEffect(() => {
@@ -60,6 +80,35 @@ export default function SettingsPage({ user, role }) {
       toast.error("Failed to save settings")
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handlePasswordChange = async () => {
+    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
+      toast.error("Please fill all password fields")
+      return
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast.error("New passwords do not match")
+      return
+    }
+
+    setIsPasswordUpdating(true)
+    try {
+      await changePassword({
+        user_id: user.user_id || user.id,
+        role: role,
+        old_password: passwordForm.currentPassword,
+        new_password: passwordForm.newPassword
+      })
+      toast.success("Password updated successfully!")
+      setIsPasswordDialogOpen(false)
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" })
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Failed to update password")
+    } finally {
+      setIsPasswordUpdating(false)
     }
   }
 
@@ -132,7 +181,12 @@ export default function SettingsPage({ user, role }) {
               <p className="text-sm font-medium text-gray-900">Change Password</p>
               <p className="text-xs text-gray-400 mt-0.5">Update your account password.</p>
             </div>
-            <button className="text-sm text-green-600 font-medium hover:text-green-700">Change</button>
+            <button 
+                onClick={() => setIsPasswordDialogOpen(true)}
+                className="text-sm text-green-600 font-medium hover:text-green-700"
+            >
+                Change
+            </button>
           </div>
         </div>
       </div>
@@ -149,6 +203,74 @@ export default function SettingsPage({ user, role }) {
           </div>
         </div>
       )}
+
+      {/* Change Password Dialog */}
+      <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
+        <DialogContent className="sm:max-w-md bg-white">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Key size={20} className="text-green-600" /> Change Password
+            </DialogTitle>
+            <DialogDescription>
+              Ensure your account is secure with a strong password.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="current">Current Password</Label>
+              <Input
+                id="current"
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                placeholder="••••••••"
+                className="bg-gray-50 border-gray-200"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="new">New Password</Label>
+              <Input
+                id="new"
+                type="password"
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                placeholder="••••••••"
+                className="bg-gray-50 border-gray-200"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirm">Confirm New Password</Label>
+              <Input
+                id="confirm"
+                type="password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                placeholder="••••••••"
+                className="bg-gray-50 border-gray-200"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsPasswordDialogOpen(false)}
+              className="rounded-xl"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handlePasswordChange}
+              disabled={isPasswordUpdating}
+              className="bg-green-600 hover:bg-green-700 text-white rounded-xl shadow-lg shadow-green-500/20"
+            >
+              {isPasswordUpdating ? <Loader2 size={16} className="animate-spin" /> : null}
+              Update Password
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

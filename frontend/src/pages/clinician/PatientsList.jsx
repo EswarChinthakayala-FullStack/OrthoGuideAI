@@ -61,7 +61,7 @@ export default function PatientsList({ user }) {
     name: "",
     email: "",
     phone_number: "",
-    treatment_stage: "Pre-treatment"
+    treatment_stage: "Initial Consultation"
   })
 
   const { patients, loading, refresh } = useClinicianData(clinicianId);
@@ -93,7 +93,7 @@ export default function PatientsList({ user }) {
 
     setIsSubmitting(true);
     try {
-      await clinicianAddPatient({ clinician_id: clinicianId, ...newPatient });
+      await clinicianAddPatient({ clinician_id: clinicianId, ...newPatient, creator_name: user?.name || "Your Clinician" });
       toast.success("Patient added successfully!");
       setShowAddModal(false);
       setNewPatient({ patient_id: "", name: "", email: "", phone_number: "", treatment_stage: "Pre-treatment" });
@@ -125,7 +125,7 @@ export default function PatientsList({ user }) {
   const handleEditClick = (patient) => {
     setEditingPatient(patient);
     setEditForm({
-      stage: patient.treatment_stage || "Pre-treatment",
+      stage: patient.treatment_stage || "Initial Consultation",
       status: patient.status || "on track",
       notes: ""
     });
@@ -443,11 +443,12 @@ export default function PatientsList({ user }) {
                   onChange={(e) => setNewPatient({ ...newPatient, treatment_stage: e.target.value })}
                   className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
                 >
-                  <option>Pre-treatment</option>
-                  <option>Phase 1 Treatment</option>
-                  <option>Phase 2 Treatment</option>
-                  <option>Refinement</option>
-                  <option>Retention</option>
+                  <option>Initial Consultation</option>
+                  <option>Bonding/ First Trays</option>
+                  <option>Alignment Phase</option>
+                  <option>Bite Correction</option>
+                  <option>Finishing & Detailing</option>
+                  <option>Debonding & Retention</option>
                 </select>
               </div>
 
@@ -546,11 +547,12 @@ export default function PatientsList({ user }) {
                 onChange={(e) => setEditForm({ ...editForm, stage: e.target.value })}
                 className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/20"
               >
-                <option>Pre-treatment</option>
-                <option>Phase 1 Treatment</option>
-                <option>Phase 2 Treatment</option>
-                <option>Refinement</option>
-                <option>Retention</option>
+                <option>Initial Consultation</option>
+                <option>Bonding/ First Trays</option>
+                <option>Alignment Phase</option>
+                <option>Bite Correction</option>
+                <option>Finishing & Detailing</option>
+                <option>Debonding & Retention</option>
               </select>
             </div>
 

@@ -51,14 +51,14 @@ export default function Login() {
         </div>
 
         {/* Card */}
-        <div className="bg-white border border-gray-200 rounded p-8">
+        <div className="bg-white border border-gray-200 rounded-md p-8">
           {/* Role Tabs */}
-          <div className="flex bg-gray-50 rounded p-1 mb-6">
+          <div className="flex bg-gray-50 rounded-md p-1 mb-6">
             {roles.map(r => (
               <button
                 key={r.value}
                 onClick={() => { setRole(r.value); setError(""); }}
-                className={`flex-1 text-sm font-medium py-2.5 rounded transition-all ${
+                className={`flex-1 text-sm font-medium py-2.5 rounded-md transition-all ${
                   role === r.value
                     ? "bg-green-600 text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-700"
@@ -71,7 +71,7 @@ export default function Login() {
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border border-red-100 text-red-600 text-sm px-4 py-3 rounded mb-4">
+            <div className="bg-red-50 border border-red-100 text-red-600 text-sm px-4 py-3 rounded-md mb-4">
               {error}
             </div>
           )}
@@ -87,7 +87,7 @@ export default function Login() {
                 value={userId}
                 onChange={(e) => setUserId(e.target.value)}
                 placeholder={role === "patient" ? "e.g. P102" : role === "clinician" ? "e.g. C202" : "e.g. A302"}
-                className="w-full border border-gray-200 rounded px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                className="w-full border border-gray-200 rounded-md px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
               />
             </div>
 
@@ -99,7 +99,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full border border-gray-200 rounded px-4 py-3 text-sm pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                  className="w-full border border-gray-200 rounded-md px-4 py-3 text-sm pr-10 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
                 />
                 <button
                   type="button"
@@ -114,7 +114,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-semibold py-3 rounded text-sm transition-colors flex items-center justify-center gap-2"
+              className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-semibold py-3 rounded-md text-sm transition-colors flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -136,15 +136,7 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Test Credentials Info */}
-        <div className="mt-6 bg-green-50 border border-green-100 rounded p-4">
-          <p className="text-xs font-semibold text-green-700 mb-2">Test Accounts</p>
-          <div className="space-y-1 text-xs text-green-600">
-            <p>Patient: <span className="font-mono">P102</span> / password123</p>
-            <p>Doctor: <span className="font-mono">C202</span> / password123</p>
-            <p>Admin: <span className="font-mono">A302</span> / password123</p>
-          </div>
-        </div>
+
       </div>
     </div>
   )

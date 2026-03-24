@@ -1,7 +1,8 @@
-import { Building, Settings2, Globe, FileText, ToggleLeft, Activity, Bell, Loader2 } from "lucide-react"
+import { Building, Settings2, Globe, FileText, ToggleLeft, Activity, Bell, Loader2, User, Shield, Server } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useAdminSettings } from "@/hooks/useDashboardData"
-import { updateSystemSettings } from "@/api"
+import { updateSystemSettings, getAnalyticsOverview } from "@/api"
+import StatCard from "@/components/admin/StatCard"
 
 export default function ClinicSettings({ user }) {
   const { settings, loading, fetchSettings } = useAdminSettings()
@@ -16,7 +17,21 @@ export default function ClinicSettings({ user }) {
     maintenance_mode: false
   })
   
+  
   const [saving, setSaving] = useState(false)
+  const [analytics, setAnalytics] = useState(null)
+
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        const res = await getAnalyticsOverview()
+        setAnalytics(res.data)
+      } catch (err) {
+        console.error("Failed to load analytics", err)
+      }
+    }
+    fetchAnalytics()
+  }, [])
 
   useEffect(() => {
     if (settings) {
@@ -66,6 +81,27 @@ export default function ClinicSettings({ user }) {
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>
+      </div>
+
+      {/* Quick Stats Headers */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <StatCard 
+          title="Total Users" 
+          value={analytics?.total_users.toString() || "..."} 
+          icon={<User size={20} />} 
+          active
+        />
+        <StatCard 
+          title="Active Patients" 
+          value={analytics?.total_patients.toString() || "..."} 
+          icon={<Shield size={20} />} 
+        />
+        <StatCard 
+          title="Clinicians" 
+          value={analytics?.total_clinicians.toString() || "..."} 
+          icon={<Activity size={20} />} 
+        />
+      
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -1,14 +1,25 @@
 package com.yourname.orthoguide
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.yourname.orthoguide.network.ClinicianDashboardResponse
+import com.yourname.orthoguide.network.RetrofitClient
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.*
 
 class ClinicianDashboardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,128 +36,173 @@ class ClinicianDashboardActivity : AppCompatActivity() {
         if (rootView != null) {
             ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
                 val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                // Only padding left, right. Top padding handled manually, bottom is full bleed.
                 v.setPadding(systemBars.left, 0, systemBars.right, 0)
-                // Add top padding dynamically to the top bar
                 val topBar = findViewById<View>(R.id.ll_top_bar)
                 topBar?.setPadding(
                     topBar.paddingLeft,
-                    systemBars.top + dpToPx(12), // Match Image 2 tightness
+                    systemBars.top + dpToPx(12),
                     topBar.paddingRight,
                     topBar.paddingBottom
                 )
                 insets
             }
         }
-        
-        // Handle Bottom Navigation clicks manually for now
-        findViewById<View>(R.id.bottom_nav)?.let { bottomNav ->
-            // Dashboard (Already here)
-            // Patients
-            findViewById<View>(R.id.patients_nav_item)?.setOnClickListener {
-                startActivity(android.content.Intent(this, PatientsActivity::class.java).apply {
-                    addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                })
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
-            // Schedule
-            findViewById<View>(R.id.nav_schedule)?.setOnClickListener {
-                startActivity(android.content.Intent(this, ScheduleActivity::class.java).apply {
-                    addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                })
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
-            // Profile
-            findViewById<View>(R.id.nav_profile)?.setOnClickListener {
-                startActivity(android.content.Intent(this, ClinicianProfileActivity::class.java).apply {
-                    addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                })
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
-        }
 
-        // View All Patients
-        findViewById<View>(R.id.tv_view_all_patients)?.setOnClickListener {
-            startActivity(android.content.Intent(this, PatientsActivity::class.java).apply {
-                addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        // Set greeting
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val greeting = when {
+            hour < 12 -> "Good Morning,"
+            hour < 17 -> "Good Afternoon,"
+            else -> "Good Evening,"
+        }
+        findViewById<TextView>(R.id.tv_greeting)?.text = greeting
+
+        // Set user name from prefs
+        val prefs = getSharedPreferences("OrthoPref", MODE_PRIVATE)
+        val userName = prefs.getString("USER_NAME", "Doctor")
+        findViewById<TextView>(R.id.tv_doctor_name)?.text = "Dr. $userName"
+
+        // Bottom Navigation
+        findViewById<View>(R.id.patients_nav_item)?.setOnClickListener {
+            startActivity(Intent(this, PatientsActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             })
             @Suppress("DEPRECATION")
             overridePendingTransition(0, 0)
         }
 
-        // Open Patient Profile
-        val openProfile = View.OnClickListener { view ->
-            val intent = android.content.Intent(this, PatientProfileActivity::class.java)
-            val prefs = getSharedPreferences("OrthoGuidePrefs", android.content.Context.MODE_PRIVATE)
-            
-            when (view.id) {
-                R.id.card_patient_1 -> {
-                    intent.putExtra("patientName", "James Wilson")
-                    intent.putExtra("patientId", "ID: 100982100")
-                    intent.putExtra("hasAppointment", prefs.getBoolean("appt_ID: 100982100", false))
-                }
-                R.id.card_patient_2 -> {
-                    intent.putExtra("patientName", "Robert Chen")
-                    intent.putExtra("patientId", "ID: 100982300")
-                    intent.putExtra("hasAppointment", prefs.getBoolean("appt_ID: 100982300", false)) 
-                }
-                // card_patient_3 is hidden on dashboard, but keeping intent data just in case
-                R.id.card_patient_3 -> {
-                    intent.putExtra("patientName", "Emily Davis")
-                    intent.putExtra("patientId", "ID: 100982500")
-                    intent.putExtra("hasAppointment", prefs.getBoolean("appt_ID: 100982500", true))
-                }
-            }
-            startActivity(intent)
+        findViewById<View>(R.id.nav_schedule)?.setOnClickListener {
+            startActivity(Intent(this, ScheduleActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            })
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
         }
-        findViewById<View>(R.id.card_patient_1)?.setOnClickListener(openProfile)
-        findViewById<View>(R.id.card_patient_2)?.setOnClickListener(openProfile)
-        
-        // Hide On Track patients from Dashboard (e.g., Emily Davis)
-        findViewById<View>(R.id.card_patient_3)?.visibility = View.GONE
+
+        findViewById<View>(R.id.nav_profile)?.setOnClickListener {
+            startActivity(Intent(this, ClinicianProfileActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            })
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+
+        // View All Patients
+        findViewById<View>(R.id.tv_view_all_patients)?.setOnClickListener {
+            startActivity(Intent(this, PatientsActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            })
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+
+        fetchDashboardData()
     }
 
     override fun onResume() {
         super.onResume()
-        val prefs = getSharedPreferences("OrthoGuidePrefs", android.content.Context.MODE_PRIVATE)
-        
-        val patientsList = listOf(
-            Triple("ID: 100982100", "James Wilson", R.id.card_patient_1),
-            Triple("ID: 100982300", "Robert Chen", R.id.card_patient_2),
-            Triple("ID: 100982200", "Sarah Anderson", 0),
-            Triple("ID: 100982400", "Emily Davis", R.id.card_patient_3),
-            Triple("ID: 100982500", "Michael Brown", 0)
-        )
-        
-        var priorityCount = 0
-        
-        patientsList.forEach { (pId, name, cardId) ->
-            val hasAppt = prefs.getBoolean("appt_$pId", false)
-            val status = prefs.getString("status_$pId", if (pId == "ID: 100982100") "Critical" else if (pId == "ID: 100982300") "Attention" else "On Track")
-            
-            val isPriority = (status == "Critical" || status == "Attention") && !hasAppt
-            
-            if (isPriority) {
-                priorityCount++
+        fetchDashboardData()
+    }
+
+    private fun fetchDashboardData() {
+        val prefs = getSharedPreferences("OrthoPref", MODE_PRIVATE)
+        val userId = prefs.getString("USER_ID", "") ?: ""
+        if (userId.isEmpty()) return
+
+        RetrofitClient.service.getClinicianDashboard(userId).enqueue(object : Callback<ClinicianDashboardResponse> {
+            override fun onResponse(call: Call<ClinicianDashboardResponse>, response: Response<ClinicianDashboardResponse>) {
+                if (response.isSuccessful) {
+                    val data = response.body() ?: return
+
+                    // Update stat cards
+                    findViewById<TextView>(R.id.tv_total_patients)?.text = (data.totalPatients ?: 0).toString()
+                    findViewById<TextView>(R.id.tv_appointments_today)?.text = (data.appointmentsToday ?: 0).toString()
+                    findViewById<TextView>(R.id.tv_priority_count)?.text = (data.needAttention ?: 0).toString()
+
+                    // Update recent patients list
+                    val patientsContainer = findViewById<LinearLayout>(R.id.ll_patients_list)
+                    if (patientsContainer != null && data.recentPatients != null) {
+                        patientsContainer.removeAllViews()
+                        
+                        if (data.recentPatients.isEmpty()) {
+                            val emptyView = TextView(this@ClinicianDashboardActivity)
+                            emptyView.text = "No patients assigned yet."
+                            emptyView.setTextColor(Color.parseColor("#9CA3AF"))
+                            emptyView.textSize = 14f
+                            emptyView.setPadding(dpToPx(16), dpToPx(24), dpToPx(16), dpToPx(24))
+                            patientsContainer.addView(emptyView)
+                        } else {
+                            data.recentPatients.take(5).forEach { patient ->
+                                val patientView = LayoutInflater.from(this@ClinicianDashboardActivity)
+                                    .inflate(R.layout.item_patient_card, patientsContainer, false)
+                                
+                                patientView.findViewById<TextView>(R.id.tv_patient_name)?.text = patient.name
+                                patientView.findViewById<TextView>(R.id.tv_patient_id)?.text = "${patient.patientId} · ${patient.treatmentStage ?: "N/A"}"
+                                
+                                val statusView = patientView.findViewById<TextView>(R.id.tv_patient_status)
+                                if (statusView != null) {
+                                    statusView.text = patient.status?.uppercase() ?: "ACTIVE"
+                                    when (patient.status?.lowercase()) {
+                                        "critical", "attention" -> {
+                                            statusView.setTextColor(Color.parseColor("#DC2626"))
+                                            statusView.setBackgroundColor(Color.parseColor("#FEF2F2"))
+                                        }
+                                        else -> {
+                                            statusView.setTextColor(Color.parseColor("#10B981"))
+                                            statusView.setBackgroundColor(Color.parseColor("#F0FDF4"))
+                                        }
+                                    }
+                                }
+                                
+                                val initialView = patientView.findViewById<TextView>(R.id.tv_patient_initial)
+                                initialView?.text = patient.name.firstOrNull()?.toString() ?: "?"
+                                
+                                patientView.setOnClickListener {
+                                    val intent = Intent(this@ClinicianDashboardActivity, PatientProfileActivity::class.java)
+                                    intent.putExtra("patientName", patient.name)
+                                    intent.putExtra("patientId", patient.patientId)
+                                    startActivity(intent)
+                                }
+                                
+                                patientsContainer.addView(patientView)
+                            }
+                        }
+                    }
+
+                    // Update today's schedule
+                    val scheduleContainer = findViewById<LinearLayout>(R.id.ll_schedule_list)
+                    if (scheduleContainer != null && data.todaySchedule != null) {
+                        scheduleContainer.removeAllViews()
+                        
+                        if (data.todaySchedule.isEmpty()) {
+                            val emptyView = TextView(this@ClinicianDashboardActivity)
+                            emptyView.text = "No scheduled visits today."
+                            emptyView.setTextColor(Color.parseColor("#9CA3AF"))
+                            emptyView.textSize = 14f
+                            emptyView.setPadding(dpToPx(16), dpToPx(24), dpToPx(16), dpToPx(24))
+                            scheduleContainer.addView(emptyView)
+                        } else {
+                            data.todaySchedule.forEach { item ->
+                                val scheduleView = LayoutInflater.from(this@ClinicianDashboardActivity)
+                                    .inflate(R.layout.item_schedule_entry, scheduleContainer, false)
+                                
+                                scheduleView.findViewById<TextView>(R.id.tv_schedule_time)?.text = item.time ?: item.appointmentTime ?: "TBD"
+                                scheduleView.findViewById<TextView>(R.id.tv_schedule_patient)?.text = item.patientName ?: "Patient"
+                                scheduleView.findViewById<TextView>(R.id.tv_schedule_type)?.text = item.type ?: item.appointmentType ?: "Checkup"
+                                
+                                scheduleContainer.addView(scheduleView)
+                            }
+                        }
+                    }
+                } else {
+                    Log.e("OrthoGuide", "Clinician dashboard fetch failed: ${response.code()}")
+                }
             }
-            
-            if (cardId != 0) {
-                val card = findViewById<View>(cardId)
-                card?.visibility = if (isPriority) View.VISIBLE else View.GONE
-                
-                // Update text if needed (e.g. status tag)
-                // Note: In a real app we'd find the status TextView inside the card
+
+            override fun onFailure(call: Call<ClinicianDashboardResponse>, t: Throwable) {
+                Log.e("OrthoGuide", "Clinician Dashboard API failed", t)
             }
-        }
-        
-        // Update priority count
-        findViewById<android.widget.TextView>(R.id.tv_priority_count)?.text = priorityCount.toString()
-        
-        // Update Active count (example, assuming active = total)
-        // findViewById<android.widget.TextView>(R.id.tv_active_count)?.text = "5"
+        })
     }
 
     private fun dpToPx(dp: Int): Int {

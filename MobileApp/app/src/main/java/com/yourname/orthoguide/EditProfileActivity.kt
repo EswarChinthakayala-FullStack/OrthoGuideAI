@@ -42,6 +42,13 @@ class EditProfileActivity : AppCompatActivity() {
         val etPhone = findViewById<EditText>(R.id.et_phone)
         val tvInitials = findViewById<TextView>(R.id.tv_initials)
 
+        // Make email non-editable
+        etEmail.isFocusable = false
+        etEmail.isClickable = false
+        etEmail.isCursorVisible = false
+        etEmail.setBackgroundColor(Color.parseColor("#F3F4F6"))
+        etEmail.setTextColor(Color.parseColor("#9CA3AF"))
+
         val sharedPref = getSharedPreferences("OrthoPref", Context.MODE_PRIVATE)
         val userRole = sharedPref.getString("USER_ROLE", "patient") ?: "patient"
         val userId = sharedPref.getString("USER_ID", "") ?: ""

@@ -30,6 +30,8 @@ export const usePatientData = (patientId) => {
 
   useEffect(() => {
     fetchData();
+    const interval = setInterval(fetchData, 30000); // Poll every 30s
+    return () => clearInterval(interval);
   }, [fetchData]);
 
   return { dashboardData, profileData, loading, error, refetch: fetchData };

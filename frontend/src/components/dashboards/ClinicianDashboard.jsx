@@ -15,12 +15,15 @@ export default function ClinicianDashboard({ user }) {
         setData(res.data)
       } catch (err) {
         console.error(err)
-        toast.error("Failed to load dashboard data")
       } finally {
         setLoading(false)
       }
     }
-    if (user) fetchDashboard()
+    if (user) {
+      fetchDashboard();
+      const interval = setInterval(fetchDashboard, 30000);
+      return () => clearInterval(interval);
+    }
   }, [user])
 
   if (!user) return null;
@@ -45,9 +48,7 @@ export default function ClinicianDashboard({ user }) {
           <h1 className="text-2xl font-bold text-gray-900 leading-none">Welcome, Dr. {user.name}</h1>
           <p className="text-gray-500 text-sm mt-2">Here is your clinic overview for today.</p>
         </div>
-        <Link to="/dashboard/clinician/patients" className="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors flex items-center gap-2 shadow-sm">
-          <Plus size={16} /> Add Patient
-        </Link>
+       
       </div>
 
       {/* Stats */}
@@ -60,7 +61,7 @@ export default function ClinicianDashboard({ user }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Patient List */}
-        <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+        <div className="lg:col-span-2 bg-white border border-gray-200 rounded-md overflow-hidden shadow-sm">
           <div className="p-6 border-b border-gray-100 flex items-center justify-between">
             <h3 className="text-lg font-bold text-gray-900">Recent Patients</h3>
             <Link to="/dashboard/clinician/patients" className="text-sm text-green-600 font-bold hover:text-green-700 flex items-center gap-1 transition-colors">
@@ -75,7 +76,7 @@ export default function ClinicianDashboard({ user }) {
               recent_patients.map((p, i) => (
                 <div key={i} className="p-5 flex items-center justify-between hover:bg-gray-50/80 transition-colors cursor-pointer group">
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-green-50 text-green-600 rounded-lg flex items-center justify-center font-bold text-sm shadow-sm transition-transform group-hover:scale-105">
+                    <div className="w-10 h-10 bg-green-50 text-green-600 rounded-md flex items-center justify-center font-bold text-sm shadow-sm transition-transform group-hover:scale-105">
                       {p.name.charAt(0)}
                     </div>
                     <div>
@@ -101,7 +102,7 @@ export default function ClinicianDashboard({ user }) {
         </div>
 
         {/* Today's Schedule */}
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-white border border-gray-200 rounded-md overflow-hidden shadow-sm">
           <div className="p-6 border-b border-gray-100">
             <h3 className="text-lg font-bold text-gray-900">Today's Schedule</h3>
             <p className="text-xs text-gray-400 mt-1 font-medium">{appointments_today} appointments for today</p>
@@ -136,7 +137,7 @@ export default function ClinicianDashboard({ user }) {
 
 function StatCard({ label, value, icon, color = "green" }) {
   return (
-    <div className="bg-white border border-gray-200 rounded p-5">
+    <div className="bg-white border border-gray-200 rounded-md p-5">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs text-gray-500 font-medium">{label}</span>
         <div className={color === "yellow" ? "text-yellow-500" : "text-green-600"}>{icon}</div>

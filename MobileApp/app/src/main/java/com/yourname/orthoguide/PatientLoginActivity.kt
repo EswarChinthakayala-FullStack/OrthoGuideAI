@@ -68,10 +68,7 @@ class PatientLoginActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        findViewById<View>(R.id.tv_signup_link)?.setOnClickListener {
-            val intent = Intent(this, SignupActivity::class.java)
-            startActivity(intent)
-        }
+        // Signup removed - users are created by admin/doctor only
     }
 
     private fun performLogin(userId: String, pass: String) {

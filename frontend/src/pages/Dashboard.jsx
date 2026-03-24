@@ -1,13 +1,39 @@
 import { useAuth } from "@/hooks/useAuth"
 import { useNavigate, Link, NavLink, Outlet } from "react-router-dom"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { LogOut, Bell, Home, User, Settings, HelpCircle, LayoutDashboard, Menu, X, Bot, Clock, BookOpen, AlertTriangle, Calendar, Users, BarChart3, Building, Shield } from "lucide-react"
 import Logo from "../components/Logo"
+import { getUnreadNotificationsCount } from "../api"
 
 export default function Dashboard() {
   const { user, logout, loading } = useAuth()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    if (user) {
+      const fetchUnread = async () => {
+        try {
+          const res = await getUnreadNotificationsCount(user.user_id || user.id, user.role || 'patient');
+          setUnreadCount(res.data.count);
+        } catch (err) {
+          console.error("Error fetching unread count:", err);
+        }
+      };
+
+      fetchUnread();
+      
+      // Listen for custom event from children
+      window.addEventListener('notificationsUpdated', fetchUnread);
+      
+      const interval = setInterval(fetchUnread, 30000); 
+      return () => {
+        clearInterval(interval);
+        window.removeEventListener('notificationsUpdated', fetchUnread);
+      };
+    }
+  }, [user]);
 
   if (loading || !user) {
     return (
@@ -85,7 +111,7 @@ export default function Dashboard() {
           {/* User Info */}
           <div className="px-6 py-5 border-b border-gray-100">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-50 text-green-600 rounded flex items-center justify-center font-semibold text-lg">
+              <div className="w-10 h-10 bg-green-50 text-green-600 rounded-md flex items-center justify-center font-semibold text-lg">
                 {user.name?.charAt(0) || "U"}
               </div>
               <div>
@@ -119,9 +145,6 @@ export default function Dashboard() {
 
           {/* Bottom */}
           <div className="px-4 pb-6 space-y-2 mt-auto">
-            <Link to="/" className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 rounded-md transition-colors">
-              <Home size={18} /> Back to Website
-            </Link>
             <button
               onClick={() => { logout(); navigate("/"); }}
               className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-red-500 hover:bg-red-50 rounded-md transition-colors"
@@ -154,11 +177,16 @@ export default function Dashboard() {
           <div className="flex items-center gap-4">
             <NavLink
               to={role === "patient" ? "/dashboard/patient/notifications" : "/dashboard/notifications"}
-              className={({ isActive }) => `p-2 rounded-full transition-colors ${
+              className={({ isActive }) => `p-2 rounded-full transition-colors relative ${
                 isActive ? "text-green-600 bg-green-50" : "text-gray-400 hover:text-green-600 hover:bg-gray-50"
               }`}
             >
               <Bell size={20} />
+              {unreadCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[8px] font-bold flex items-center justify-center rounded-full ring-2 ring-white">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </NavLink>
             <div className="w-px h-6 bg-gray-200 hidden sm:block" />
             <div className="flex items-center gap-3">

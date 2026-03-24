@@ -1,7 +1,28 @@
 import { Link } from "react-router-dom"
+import { useState, useEffect } from "react"
 import { CheckCircle, Users, Shield, Smile, ArrowRight, Star } from "lucide-react"
+import { getPublicStats } from "../api"
 
 export default function Home() {
+  const [stats, setStats] = useState({
+    total_patients: "10,000+",
+    total_clinicians: "500+",
+    satisfaction_rate: "99%",
+    support_available: "24/7"
+  })
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const { data } = await getPublicStats()
+        setStats(data)
+      } catch (err) {
+        console.error("Failed to fetch stats:", err)
+      }
+    }
+    fetchStats()
+  }, [])
+
   return (
     <div className="bg-white">
 
@@ -18,12 +39,9 @@ export default function Home() {
           <p className="text-gray-600 text-lg max-w-2xl mx-auto">
             OrthoGuide helps patients track their orthodontic treatment, connect with doctors, and get the perfect smile — all in one place.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-            <Link to="/get-started" className="bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3.5 rounded text-sm transition-colors inline-flex items-center justify-center gap-2">
-              Get Started Free <ArrowRight size={16} />
-            </Link>
-            <Link to="/login" className="bg-white hover:bg-gray-50 text-gray-700 font-semibold px-8 py-3.5 rounded text-sm border border-gray-200 transition-colors">
-              Sign In
+          <div className="flex justify-center pt-4">
+            <Link to="/login" className="bg-green-600 hover:bg-green-700 text-white font-semibold px-12 py-4 rounded-md text-sm transition-all inline-flex items-center justify-center gap-3 shadow-xl hover:scale-105 active:scale-95">
+              Sign In <ArrowRight size={18} />
             </Link>
           </div>
         </div>
@@ -66,10 +84,10 @@ export default function Home() {
       <section className="bg-gray-50 py-16">
         <div className="section-container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <StatItem value="10,000+" label="Happy Patients" />
-            <StatItem value="500+" label="Partner Clinics" />
-            <StatItem value="99%" label="Satisfaction Rate" />
-            <StatItem value="24/7" label="Support Available" />
+            <StatItem value={stats.total_patients} label="Happy Patients" />
+            <StatItem value={stats.total_clinicians} label="Partner Clinics" />
+            <StatItem value={stats.satisfaction_rate} label="Satisfaction Rate" />
+            <StatItem value={stats.support_available} label="Support Available" />
           </div>
         </div>
       </section>
@@ -124,8 +142,8 @@ export default function Home() {
           <p className="text-gray-500 max-w-md mx-auto">
             Join thousands of patients and doctors who trust OrthoGuide for better orthodontic care.
           </p>
-          <Link to="/get-started" className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3.5 rounded text-sm transition-colors">
-            Get Started Now <ArrowRight size={16} />
+          <Link to="/login" className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-10 py-4 rounded-md text-sm transition-all shadow-xl hover:scale-105 active:scale-95">
+            Sign In to Start <ArrowRight size={18} />
           </Link>
         </div>
       </section>

@@ -5,9 +5,7 @@ import Home from "./pages/Home"
 import Login from "./pages/Login"
 import Dashboard from "./pages/Dashboard"
 import ForgotPassword from "./pages/ForgotPassword"
-import Signup from "./pages/Signup"
 import CareTips from "./pages/CareTips"
-import GetStarted from "./pages/GetStarted"
 import Support from "./pages/Support"
 import PatientDashboard from "./components/dashboards/PatientDashboard"
 import ClinicianDashboard from "./components/dashboards/ClinicianDashboard"
@@ -23,6 +21,7 @@ import Reminders from "./pages/patient/Reminders"
 import CareGuide from "./pages/patient/CareGuide"
 import ReportIssue from "./pages/patient/ReportIssue"
 import RegularCheckup from "./pages/patient/RegularCheckup"
+import ProgressCheck from "./pages/patient/ProgressCheck"
 import ClinicianProfile from "./pages/clinician/ClinicianProfile"
 import PatientsList from "./pages/clinician/PatientsList"
 import ClinicianSchedule from "./pages/clinician/ClinicianSchedule"
@@ -32,11 +31,22 @@ import SystemAnalytics from "./pages/admin/SystemAnalytics"
 import ClinicSettings from "./pages/admin/ClinicSettings"
 import { useAuth } from "./hooks/useAuth"
 
-// Protected Route Wrapper
-const ProtectedRoute = ({ children }) => {
+// Protected Route Wrapper with Role check
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const { user, isAuthenticated, loading } = useAuth()
+  if (loading) return null
+  if (!isAuthenticated) return <Navigate to="/login" />
+  if (requiredRole && user?.role !== requiredRole) {
+    return <Navigate to="/dashboard" />
+  }
+  return children
+}
+
+// Public Route Wrapper (Redirects if already logged in)
+const PublicRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth()
   if (loading) return null
-  return isAuthenticated ? children : <Navigate to="/login" />
+  return isAuthenticated ? <Navigate to="/dashboard" /> : children
 }
 
 // Role-based Dashboard Router
@@ -53,15 +63,13 @@ function App() {
     <Router>
       <Toaster position="top-right" richColors />
       <Routes>
-        {/* Public pages with navbar and footer */}
+        {/* Public pages - Restricted if logged in */}
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="login" element={<Login />} />
-          <Route path="signup" element={<Signup />} />
-          <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="get-started" element={<GetStarted />} />
-          <Route path="care-tips" element={<CareTips />} />
-          <Route path="support" element={<Support />} />
+          <Route index element={<PublicRoute><Home /></PublicRoute>} />
+          <Route path="login" element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
+          <Route path="care-tips" element={<PublicRoute><CareTips /></PublicRoute>} />
+          <Route path="support" element={<PublicRoute><Support /></PublicRoute>} />
         </Route>
 
         {/* Dashboard with Sidebar (Nested Routes) */}
@@ -77,24 +85,25 @@ function App() {
           <Route path="help" element={<HelpWrapper />} />
           
           {/* Patient Specific Routes */}
-          <Route path="patient/profile" element={<PatientProfileWrapper />} />
-          <Route path="patient/notifications" element={<PatientNotificationsWrapper />} />
-          <Route path="patient/ai-assistant" element={<AIAssistantWrapper />} />
-          <Route path="patient/reminders" element={<RemindersWrapper />} />
-          <Route path="patient/care-guide" element={<CareGuideWrapper />} />
-          <Route path="patient/report-issue" element={<ReportIssueWrapper />} />
-          <Route path="patient/regular-checkup" element={<RegularCheckupWrapper />} />
+          <Route path="patient/profile" element={<ProtectedRoute requiredRole="patient"><PatientProfileWrapper /></ProtectedRoute>} />
+          <Route path="patient/notifications" element={<ProtectedRoute requiredRole="patient"><PatientNotificationsWrapper /></ProtectedRoute>} />
+          <Route path="patient/ai-assistant" element={<ProtectedRoute requiredRole="patient"><AIAssistantWrapper /></ProtectedRoute>} />
+          <Route path="patient/reminders" element={<ProtectedRoute requiredRole="patient"><RemindersWrapper /></ProtectedRoute>} />
+          <Route path="patient/care-guide" element={<ProtectedRoute requiredRole="patient"><CareGuideWrapper /></ProtectedRoute>} />
+          <Route path="patient/report-issue" element={<ProtectedRoute requiredRole="patient"><ReportIssueWrapper /></ProtectedRoute>} />
+          <Route path="patient/regular-checkup" element={<ProtectedRoute requiredRole="patient"><RegularCheckupWrapper /></ProtectedRoute>} />
+          <Route path="patient/progress-check" element={<ProtectedRoute requiredRole="patient"><ProgressCheckWrapper /></ProtectedRoute>} />
           
           {/* Clinician Specific Routes */}
-          <Route path="clinician/profile" element={<ClinicianProfileWrapper />} />
-          <Route path="clinician/patients" element={<PatientsListWrapper />} />
-          <Route path="clinician/schedule" element={<ClinicianScheduleWrapper />} />
+          <Route path="clinician/profile" element={<ProtectedRoute requiredRole="clinician"><ClinicianProfileWrapper /></ProtectedRoute>} />
+          <Route path="clinician/patients" element={<ProtectedRoute requiredRole="clinician"><PatientsListWrapper /></ProtectedRoute>} />
+          <Route path="clinician/schedule" element={<ProtectedRoute requiredRole="clinician"><ClinicianScheduleWrapper /></ProtectedRoute>} />
 
           {/* Admin Specific Routes */}
-          <Route path="admin/profile" element={<AdminProfileWrapper />} />
-          <Route path="admin/users" element={<UserManagementWrapper />} />
-          <Route path="admin/analytics" element={<SystemAnalyticsWrapper />} />
-          <Route path="admin/settings" element={<ClinicSettingsWrapper />} />
+          <Route path="admin/profile" element={<ProtectedRoute requiredRole="admin"><AdminProfileWrapper /></ProtectedRoute>} />
+          <Route path="admin/users" element={<ProtectedRoute requiredRole="admin"><UserManagementWrapper /></ProtectedRoute>} />
+          <Route path="admin/analytics" element={<ProtectedRoute requiredRole="admin"><SystemAnalyticsWrapper /></ProtectedRoute>} />
+          <Route path="admin/settings" element={<ProtectedRoute requiredRole="admin"><ClinicSettingsWrapper /></ProtectedRoute>} />
         </Route>
 
         {/* 404 */}
@@ -151,6 +160,10 @@ const RegularCheckupWrapper = () => {
   const { user } = useAuth()
   return <RegularCheckup user={user} />
 }
+const ProgressCheckWrapper = () => {
+  const { user } = useAuth()
+  return <ProgressCheck user={user} />
+}
 
 // Clinician route wrappers
 const ClinicianProfileWrapper = () => {
@@ -185,14 +198,15 @@ const ClinicSettingsWrapper = () => {
 }
 
 function NotFound() {
+  const { isAuthenticated } = useAuth()
   return (
     <div className="min-h-screen flex flex-col items-center justify-center py-20 text-center bg-gray-50">
       <h1 className="text-6xl font-bold text-gray-200 mb-4">404</h1>
       <h2 className="text-xl font-semibold text-gray-900 mb-2">Page Not Found</h2>
       <p className="text-gray-500 text-sm mb-8 px-4">The page you are looking for does not exist.</p>
-      <a href="/" className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2.5 rounded text-sm transition-colors">
+      <Link to={isAuthenticated ? "/dashboard" : "/"} className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2.5 rounded text-sm transition-colors">
         Go Home
-      </a>
+      </Link>
     </div>
   )
 }

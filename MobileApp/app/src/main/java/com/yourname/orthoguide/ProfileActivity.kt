@@ -57,7 +57,7 @@ class ProfileActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.ll_logout).setOnClickListener {
             sharedPref.edit().clear().apply()
-            val intent = Intent(this, PatientLoginActivity::class.java)
+            val intent = Intent(this, UnifiedLoginActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
         }

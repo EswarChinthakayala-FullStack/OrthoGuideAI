@@ -1,48 +1,64 @@
-import { Bell, Clock, Calendar, CheckCircle, Shield, Loader2, Save } from "lucide-react"
+import { Bell, Clock, Calendar, CheckCircle, Shield, Loader2, Save, Activity, Info, AlertTriangle } from "lucide-react"
 import { useState, useEffect } from "react"
-import { getNotificationSettings, updateNotificationSettings, getPatientDashboardData } from "../../api"
+import { getNotificationSettings, updateNotificationSettings, getPatientDashboardData, getPatientNotifications, markNotificationRead } from "../../api"
 import { toast } from "sonner"
 
 export default function Reminders({ user }) {
   const [settings, setSettings] = useState(null)
   const [dashboardData, setDashboardData] = useState(null)
+  const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
 
+  const fetchData = async () => {
+    const patientId = user?.user_id || user?.id;
+    if (!patientId) return;
+    try {
+      const [settingsRes, dashboardRes, notifRes] = await Promise.all([
+        getNotificationSettings(patientId),
+        getPatientDashboardData(patientId),
+        getPatientNotifications(patientId)
+      ]);
+      setSettings(settingsRes.data);
+      setDashboardData(dashboardRes.data);
+      setNotifications(notifRes.data.slice(0, 5)); // Show top 5
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      if (!user?.patient_id) return;
-      try {
-        const [settingsRes, dashboardRes] = await Promise.all([
-          getNotificationSettings(user.patient_id),
-          getPatientDashboardData(user.patient_id)
-        ]);
-        setSettings(settingsRes.data);
-        setDashboardData(dashboardRes.data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchData();
   }, [user]);
 
   const handleToggle = async (key) => {
+    if (!settings) return; // Guard against null settings during loading or error
+    const patientId = user?.user_id || user?.id;
     const newSettings = { ...settings, [key]: !settings[key] };
     setSettings(newSettings);
     setSaving(true);
     try {
       await updateNotificationSettings({
-        patient_id: user.patient_id,
+        patient_id: patientId,
         ...newSettings
       });
-      toast.success("Settings updated");
+      toast.success("Preferences updated");
     } catch (err) {
-      toast.error("Failed to update settings");
+      toast.error("Failed to update preferences");
       setSettings(settings);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleMarkRead = async (id) => {
+    try {
+      await markNotificationRead(id);
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -50,7 +66,6 @@ export default function Reminders({ user }) {
 
   return (
     <div className="space-y-6 animate-fade-up min-h-screen relative">
-      {/* Premium Background */}
       <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-green-50/50 blur-[120px] animate-pulse"></div>
         <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] rounded-full bg-blue-50/30 blur-[100px]"></div>
@@ -58,11 +73,11 @@ export default function Reminders({ user }) {
 
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-black text-gray-900 leading-tight tracking-tight">Stay Notified</h1>
+          <h1 className="text-3xl font-semibold text-gray-900 leading-tight tracking-tight">Stay Notified</h1>
           <p className="text-gray-500 text-sm font-medium mt-1">Manage your treatment reminders and alerts.</p>
         </div>
         {saving && (
-          <div className="flex items-center gap-2 text-green-600 font-black text-[10px] uppercase tracking-widest bg-green-50 px-4 py-2 rounded-full border border-green-100 shadow-sm animate-pulse">
+          <div className="flex items-center gap-2 text-green-600 font-semibold text-[10px] uppercase tracking-widest bg-green-50 px-4 py-2 rounded-full border border-green-100 shadow-sm animate-pulse">
             <Save size={12} /> Saving...
           </div>
         )}
@@ -70,8 +85,8 @@ export default function Reminders({ user }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Settings Column */}
-        <div className="bg-white/70 backdrop-blur-xl border border-white/50 rounded-3xl shadow-2xl shadow-slate-200/50 p-8">
-          <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-8 flex items-center gap-2">
+        <div className="bg-white/70 backdrop-blur-xl border border-white/50 rounded-md shadow-xl shadow-slate-200/50 p-8">
+          <h3 className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-8 flex items-center gap-2">
             <Shield size={16} className="text-green-600" /> Reminder Preferences
           </h3>
 
@@ -101,55 +116,47 @@ export default function Reminders({ user }) {
           )}
         </div>
 
-        {/* Reminders Column - Using Real Data */}
-        <div className="bg-white/70 backdrop-blur-xl border border-white/50 rounded-3xl shadow-2xl shadow-slate-200/50 p-8">
-          <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-8 flex items-center gap-2">
-            <Clock size={16} className="text-green-600" /> Next Treatment Steps
+        {/* Alerts & Updates Column */}
+        <div className="bg-white/70 backdrop-blur-xl border border-white/50 rounded-md shadow-xl shadow-slate-200/50 p-8">
+          <h3 className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-8 flex items-center gap-2">
+            <Bell size={16} className="text-green-600" /> Recent Alerts & Updates
           </h3>
 
           <div className="space-y-4">
-            {/* Next Appointment from Database */}
-            {dashboardData?.next_appointment ? (
-              <ReminderCard
-                type="appointment"
-                text={`Clinic Visit with ${dashboardData.doctor_name || 'Your Doctor'}`}
-                time={`${new Date(dashboardData.next_appointment.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${dashboardData.next_appointment.time}`}
-                icon={<Calendar size={18} />}
-              />
+            {loading ? (
+              <div className="p-20 flex justify-center"><Loader2 className="animate-spin text-green-600" /></div>
+            ) : notifications.length > 0 ? (
+              notifications.map((n) => (
+                <div 
+                  key={n.id}
+                  onClick={() => !n.is_read && handleMarkRead(n.id)}
+                  className={`flex items-start gap-4 p-5 rounded-md border transition-all cursor-pointer ${
+                    !n.is_read ? 'bg-green-50/50 border-green-100 hover:bg-green-100/50' : 'bg-gray-50/30 border-gray-100 hover:bg-gray-50/60'
+                  }`}
+                >
+                  <div className={`p-2.5 rounded-md ${
+                    n.type === 'report_issue' ? 'bg-red-50 text-red-500' :
+                    n.type === 'appointment' ? 'bg-blue-50 text-blue-500' :
+                    'bg-green-50 text-green-500'
+                  }`}>
+                    {n.type === 'report_issue' ? <AlertTriangle size={18} /> : 
+                     n.type === 'appointment' ? <Calendar size={18} /> : <Info size={18} />}
+                  </div>
+                  <div className="flex-grow min-w-0">
+                    <p className={`text-sm leading-relaxed ${!n.is_read ? 'font-semibold text-gray-900' : 'text-gray-500'}`}>
+                      {n.message}
+                    </p>
+                    <p className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
+                      <Clock size={10} /> {new Date(n.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
+                  {!n.is_read && <div className="w-2 h-2 bg-green-500 rounded-full mt-2 shrink-0 animate-pulse" />}
+                </div>
+              ))
             ) : (
-              <ReminderCard
-                type="info"
-                text="No upcoming appointments"
-                time="Contact your doctor to schedule"
-                icon={<Calendar size={18} />}
-              />
-            )}
-
-            {/* Current Tray from Database */}
-            {dashboardData?.current_tray && (
-              <ReminderCard
-                type="urgent"
-                text={`Current Aligner Tray #${dashboardData.current_tray} of ${dashboardData.total_trays || '?'}`}
-                time={dashboardData.next_tray_change ? `Next change: ${new Date(dashboardData.next_tray_change).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : "Check with your doctor"}
-                icon={<Clock size={18} />}
-              />
-            )}
-
-            {/* Compliance Rate from Database */}
-            {dashboardData?.compliance_rate !== undefined && (
-              <ReminderCard
-                type="routine"
-                text={`Treatment Compliance: ${dashboardData.compliance_rate}%`}
-                time={dashboardData.compliance_rate >= 80 ? "Great job keeping on track!" : "Try to wear aligners more consistently"}
-                icon={<CheckCircle size={18} />}
-              />
-            )}
-
-            {/* Show empty state if no data */}
-            {!dashboardData?.next_appointment && !dashboardData?.current_tray && (
-              <div className="text-center py-8 text-gray-400">
-                <p className="text-sm">No treatment data available yet.</p>
-                <p className="text-xs mt-1">Your doctor will assign your treatment plan soon.</p>
+              <div className="text-center py-12 text-gray-400">
+                <p className="text-sm font-medium">No recent alerts</p>
+                <p className="text-xs mt-1">Your doctor will notify you of any updates.</p>
               </div>
             )}
           </div>
@@ -161,9 +168,9 @@ export default function Reminders({ user }) {
 
 function ToggleRow({ label, description, active, onToggle }) {
   return (
-    <div className="flex items-center justify-between p-5 bg-gray-50/50 border border-gray-100 rounded-2xl hover:bg-white transition-all shadow-sm">
+    <div className="flex items-center justify-between p-5 bg-gray-50/50 border border-gray-100 rounded-md hover:bg-white transition-all shadow-sm">
       <div className="flex-grow pr-4">
-        <p className="text-sm font-black text-gray-900">{label}</p>
+        <p className="text-sm font-semibold text-gray-900">{label}</p>
         <p className="text-xs text-gray-500 font-medium mt-1">{description}</p>
       </div>
       <button
@@ -172,27 +179,6 @@ function ToggleRow({ label, description, active, onToggle }) {
       >
         <div className={`absolute top-1 left-1 bg-white w-6 h-6 rounded-full shadow-md transition-all duration-300 ${active ? 'translate-x-6' : 'translate-x-0'}`} />
       </button>
-    </div>
-  )
-}
-
-function ReminderCard({ type, text, time, icon }) {
-  return (
-    <div className="flex items-start gap-5 p-6 bg-gray-50/50 border border-gray-100 rounded-3xl hover:border-green-200 transition-all hover:translate-y-[-2px] hover:shadow-lg hover:shadow-green-100/50">
-      <div className={`mt-1 p-3 rounded-2xl shadow-xl ${type === "urgent" ? "bg-amber-50 text-amber-500 shadow-amber-100 border border-amber-100" :
-          type === "appointment" ? "bg-blue-50 text-blue-500 shadow-blue-100 border border-blue-100" :
-            type === "info" ? "bg-gray-50 text-gray-400 shadow-gray-100 border border-gray-100" :
-              "bg-green-50 text-green-500 shadow-green-100 border border-green-100"
-        }`}>
-        {icon}
-      </div>
-      <div>
-        <p className="text-[15px] font-black text-gray-900 tracking-tight">{text}</p>
-        <div className="flex items-center gap-2 mt-2">
-          <Bell size={12} className="text-gray-400" />
-          <span className="text-[10px] font-black uppercase tracking-[0.1em] text-gray-500">{time}</span>
-        </div>
-      </div>
     </div>
   )
 }

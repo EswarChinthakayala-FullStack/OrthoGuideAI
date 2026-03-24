@@ -29,7 +29,7 @@ class PasswordResetSuccessActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btn_return_login)?.setOnClickListener {
-            val intent = Intent(this, PatientLoginActivity::class.java)
+            val intent = Intent(this, UnifiedLoginActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()

@@ -1,4 +1,4 @@
-import { User, Mail, Phone, MapPin, Building, Award, Edit, Save, X, Loader2 } from "lucide-react"
+import { User, Mail, Phone, MapPin, Building, Award, Edit, Save, X, Loader2, Calendar } from "lucide-react"
 import { useState, useEffect } from "react"
 import { getClinicianProfile, updateClinicianProfile } from "@/api"
 import { toast } from "sonner"
@@ -13,7 +13,6 @@ export default function ClinicianProfile({ user }) {
     phone_number: "",
     role: "",
     specialization: "Orthodontics",
-    clinic_name: "City Orthodontics",
     location: "",
     license_number: ""
   })
@@ -29,7 +28,6 @@ export default function ClinicianProfile({ user }) {
           phone_number: res.data.phone_number || "",
           role: res.data.role || "Clinician",
           specialization: res.data.specialization || "Orthodontics",
-          clinic_name: "City Orthodontics",
           location: res.data.clinic_address || "",
           license_number: res.data.license_number || ""
         })
@@ -114,18 +112,13 @@ export default function ClinicianProfile({ user }) {
             {profileData.name?.charAt(0) || "D"}
           </div>
           <div className="text-center sm:text-left flex-1">
-            <h2 className="text-2xl font-bold text-gray-900">Dr. {profileData.name}</h2>
+            <h2 className="text-2xl font-bold text-gray-900">{profileData.name}</h2>
             <p className="text-sm text-gray-500 font-medium mt-1">
               {profileData.role || "Orthodontist"} <span className="text-gray-300 mx-2">|</span>
-              <span className="font-mono text-green-600">{profileData.clinician_id || user.user_id}</span>
+              <span className="font-mono text-green-600">{profileData.clinician_id}</span>
             </p>
-            <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
-              <span className="text-xs font-medium text-green-700 bg-green-50 px-3 py-1 rounded-lg">
-                Verified Provider
-              </span>
-              <span className="text-xs font-medium text-blue-700 bg-blue-50 px-3 py-1 rounded-lg">
-                Clinic Admin
-              </span>
+            <div className="flex items-center gap-2 mt-3 text-xs text-gray-400 font-medium">
+               <Calendar size={12} /> Joined {profileData.created_at}
             </div>
           </div>
         </div>
@@ -148,10 +141,11 @@ export default function ClinicianProfile({ user }) {
             />
             <EditField
               isEditing={isEditing}
-              label="Email Address"
+              readOnly={true}
+              label="Email Address (Locked)"
               value={formData.email}
               icon={<Mail size={16} />}
-              onChange={(v) => setFormData({ ...formData, email: v })}
+              onChange={(v) => {}}
             />
             <EditField
               isEditing={isEditing}
@@ -176,13 +170,7 @@ export default function ClinicianProfile({ user }) {
             <Building size={18} className="text-green-600" /> Practice Info
           </h3>
           <div className="space-y-4">
-            <EditField
-              isEditing={isEditing}
-              label="Practice Name"
-              value={formData.clinic_name}
-              icon={<Building size={16} />}
-              onChange={(v) => setFormData({ ...formData, clinic_name: v })}
-            />
+
             <EditField
               isEditing={isEditing}
               label="Primary Location"
@@ -197,13 +185,7 @@ export default function ClinicianProfile({ user }) {
               icon={<Award size={16} />}
               onChange={(v) => setFormData({ ...formData, license_number: v })}
             />
-            <div className="pt-2">
-              <p className="text-xs font-medium text-gray-500 uppercase mb-1">Clinic Status</p>
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-sm font-medium text-gray-800">Operational</span>
-              </div>
-            </div>
+
           </div>
         </div>
       </div>
@@ -211,7 +193,7 @@ export default function ClinicianProfile({ user }) {
   )
 }
 
-function EditField({ isEditing, label, value, icon, onChange }) {
+function EditField({ isEditing, label, value, icon, onChange, readOnly }) {
   return (
     <div className="flex items-start gap-3">
       <div className="text-green-600 mt-0.5">{icon}</div>
@@ -221,8 +203,14 @@ function EditField({ isEditing, label, value, icon, onChange }) {
           <input
             type="text"
             value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
+            readOnly={readOnly}
+            onChange={(e) => !readOnly && onChange(e.target.value)}
+            className={`w-full px-3 py-2 border rounded-lg text-sm font-medium focus:outline-none ${
+              readOnly 
+                ? "bg-gray-100 cursor-not-allowed text-gray-400 border-gray-200" 
+                : "bg-gray-50 border-gray-200 focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
+            }`}
+            title={readOnly ? "This field cannot be changed" : ""}
           />
         ) : (
           <p className="text-sm font-semibold text-gray-900">{value || "Not set"}</p>

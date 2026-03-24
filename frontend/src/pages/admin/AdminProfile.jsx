@@ -1,7 +1,7 @@
-import { useState } from "react"
-import { Shield, Mail, Phone, Key, Edit, Server, Loader2 } from "lucide-react"
+import { Shield, Mail, Phone, Key, Edit, Server, Loader2, Calendar } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
-import { updateAdminProfile } from "@/api"
+import { updateAdminProfile, getAdminProfile } from "@/api"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -19,13 +19,37 @@ export default function AdminProfile() {
   const { user, updateUserData } = useAuth()
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isUpdating, setIsUpdating] = useState(false)
+  const [fullProfile, setFullProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [formData, setFormData] = useState({
-    name: user?.name || "",
-    email: user?.email || "",
-    phone: user?.phone || ""
+    name: "",
+    email: "",
+    phone: ""
   })
 
-  if (!user) return null
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const id = user.user_id || user.id
+        const res = await getAdminProfile(id)
+        setFullProfile(res.data)
+        setFormData({
+          name: res.data.name || "",
+          email: res.data.email || "",
+          phone: res.data.phone || ""
+        })
+      } catch (err) {
+        console.error("Failed to load admin profile", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    if (user) fetchProfile()
+  }, [user])
+
+  if (!user || loading) {
+    return <div className="min-h-[400px] flex items-center justify-center"><Loader2 className="animate-spin text-gray-800" size={32} /></div>
+  }
 
   const handleUpdate = async () => {
     setIsUpdating(true)
@@ -59,8 +83,8 @@ export default function AdminProfile() {
             {user.name?.charAt(0) || "A"}
           </div>
           <div className="flex-grow text-center sm:text-left">
-            <h2 className="text-2xl font-bold text-gray-900">{user.name || "Admin User"}</h2>
-            <p className="text-sm text-gray-500 mt-1">Super Admin · ID: <span className="font-mono text-gray-700">{user.id || "N/A"}</span></p>
+            <h2 className="text-2xl font-bold text-gray-900">{fullProfile.name}</h2>
+            <p className="text-sm text-gray-500 mt-1">Super Admin · ID: <span className="font-mono text-gray-700">{fullProfile.admin_id}</span></p>
             <span className="inline-flex items-center gap-1.5 mt-3 text-[10px] font-bold uppercase tracking-wider text-white bg-red-600 px-3 py-1.5 rounded-full shadow-sm">
               <Shield size={12} /> Root Access
             </span>
@@ -80,22 +104,20 @@ export default function AdminProfile() {
             <Shield size={16} className="text-gray-700" /> Account Identity
           </h3>
           <div className="space-y-4">
-            <InfoRow label="Full Name" value={user.name || "Admin User"} icon={<Shield size={14}/>} color="gray" />
-            <InfoRow label="Work Email" value={user.email || "admin@orthoguide.com"} icon={<Mail size={14}/>} color="gray" />
-            <InfoRow label="Contact Phone" value={user.phone || "Not Set"} icon={<Phone size={14}/>} color="gray" />
-            <InfoRow label="Role Type" value="System Administrator" icon={<Key size={14}/>} color="gray" />
+            <InfoRow label="Full Name" value={fullProfile.name} icon={<Shield size={14}/>} color="gray" />
+            <InfoRow label="Work Email" value={fullProfile.email} icon={<Mail size={14}/>} color="gray" />
+            <InfoRow label="Contact Phone" value={fullProfile.phone || "Not Set"} icon={<Phone size={14}/>} color="gray" />
           </div>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
           <h3 className="text-sm font-bold text-gray-900 mb-5 pb-3 border-b border-gray-50 flex items-center gap-2">
-            <Server size={16} className="text-gray-700" /> Session Information
+            <Server size={16} className="text-gray-700" /> Administrative Info
           </h3>
           <div className="space-y-4">
             <InfoRow label="Account Status" value="Active / Verified" icon={<Server size={14}/>} color="green" />
-            <InfoRow label="User ID" value={user.id} icon={<Server size={14}/>} color="gray" />
-            <InfoRow label="Access Level" value="Level 10 (Full System)" icon={<Server size={14}/>} color="gray" />
-            <InfoRow label="Environmental Guard" value="Enabled" icon={<Shield size={14}/>} color="gray" />
+            <InfoRow label="System ID" value={fullProfile.admin_id} icon={<Key size={14}/>} color="gray" />
+            <InfoRow label="Registration Date" value={fullProfile.created_at} icon={<Calendar size={14}/>} color="gray" />
           </div>
         </div>
       </div>
@@ -120,13 +142,13 @@ export default function AdminProfile() {
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="email" className="text-right">Email</Label>
+              <Label htmlFor="email" className="text-right text-gray-400">Email (Locked)</Label>
               <Input
                 id="email"
                 type="email"
                 value={formData.email}
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
-                className="col-span-3"
+                readOnly
+                className="col-span-3 bg-gray-100 cursor-not-allowed text-gray-500 border-gray-200"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">

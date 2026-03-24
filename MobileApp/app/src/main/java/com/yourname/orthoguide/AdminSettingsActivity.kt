@@ -35,8 +35,8 @@ class AdminSettingsActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btn_logout)?.setOnClickListener {
-            // Typical logout logic: clear preferences and go to login
-            val intent = Intent(this, ClinicianLoginActivity::class.java)
+            getSharedPreferences("OrthoPref", MODE_PRIVATE).edit().clear().apply()
+            val intent = Intent(this, UnifiedLoginActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
@@ -92,8 +92,8 @@ class AdminSettingsActivity : AppCompatActivity() {
     }
 
     private fun updateAdminName() {
-        val prefs = getSharedPreferences("OrthoGuidePrefs", MODE_PRIVATE)
-        val adminName = prefs.getString("admin_name", "System Admin")
+        val prefs = getSharedPreferences("OrthoPref", MODE_PRIVATE)
+        val adminName = prefs.getString("USER_NAME", "System Admin")
         findViewById<android.widget.TextView>(R.id.tv_admin_name_settings)?.text = adminName
     }
 }

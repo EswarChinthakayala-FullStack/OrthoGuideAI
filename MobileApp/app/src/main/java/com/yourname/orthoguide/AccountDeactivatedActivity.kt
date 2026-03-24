@@ -22,7 +22,7 @@ class AccountDeactivatedActivity : AppCompatActivity() {
 
         // Delay for a few seconds before redirecting to Patient Login
         Handler(Looper.getMainLooper()).postDelayed({
-            val intent = Intent(this, PatientLoginActivity::class.java)
+            val intent = Intent(this, UnifiedLoginActivity::class.java)
             // Clear the backstack so user can't go back to deactivated account screens
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)

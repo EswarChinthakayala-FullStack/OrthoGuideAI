@@ -1,6 +1,6 @@
 import { Bell, CheckCircle, AlertTriangle, Info, Loader2, Calendar } from "lucide-react"
 import { useState, useEffect } from "react"
-import { getPatientNotifications, markNotificationRead } from "../../api"
+import { getPatientNotifications, markNotificationRead, markAllNotificationsRead } from "../../api"
 import { toast } from "sonner"
 
 export default function PatientNotifications({ user }) {
@@ -32,6 +32,18 @@ export default function PatientNotifications({ user }) {
     }
   };
 
+  const handleMarkAllRead = async () => {
+    const userId = user.user_id || user.id;
+    if (!userId) return;
+    try {
+      await markAllNotificationsRead({ user_id: userId, role: "patient" });
+      setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+      toast.success("All notifications marked as read");
+    } catch (err) {
+      toast.error("Failed to mark all as read");
+    }
+  };
+
   if (!user) return null
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
@@ -46,13 +58,16 @@ export default function PatientNotifications({ user }) {
 
       <div className="flex justify-between items-center bg-white/50 backdrop-blur-md p-6 rounded-3xl border border-white/50 shadow-xl shadow-slate-200/50">
         <div>
-          <h1 className="text-3xl font-black text-gray-900 leading-tight tracking-tight">Notifications</h1>
+          <h1 className="text-3xl font-semibold text-gray-900 leading-tight tracking-tight">Notifications</h1>
           <p className="text-gray-500 text-sm font-medium mt-1">
             {unreadCount > 0 ? `You have ${unreadCount} unread alerts.` : 'All caught up!'}
           </p>
         </div>
         {unreadCount > 0 && (
-          <button className="text-sm font-black text-green-600 hover:text-green-800 uppercase tracking-widest px-6 py-2 bg-green-50 rounded-full border border-green-100 transition-all hover:scale-105 active:scale-95">
+          <button 
+            onClick={handleMarkAllRead}
+            className="text-sm font-semibold text-green-600 hover:text-green-800 uppercase tracking-widest px-6 py-2 bg-green-50 rounded-full border border-green-100 transition-all hover:scale-105 active:scale-95"
+          >
             Mark all read
           </button>
         )}
@@ -79,12 +94,12 @@ export default function PatientNotifications({ user }) {
               </div>
               <div className="flex-grow">
                 <div className="flex justify-between items-start mb-1">
-                  <p className={`text-base ${!n.is_read ? "font-black text-gray-900" : "font-bold text-gray-500"}`}>
+                  <p className={`text-base ${!n.is_read ? "font-semibold text-gray-900" : "font-medium text-gray-500"}`}>
                     {n.type.replace('_', ' ').toUpperCase()}
                   </p>
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{n.created_at}</span>
+                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">{n.created_at}</span>
                 </div>
-                <p className={`text-sm leading-relaxed ${!n.is_read ? "font-bold text-gray-700" : "font-medium text-gray-500"}`}>{n.message}</p>
+                <p className={`text-sm leading-relaxed ${!n.is_read ? "font-medium text-gray-700" : "font-normal text-gray-500"}`}>{n.message}</p>
               </div>
               {!n.is_read && (
                 <div className="w-2.5 h-2.5 bg-green-500 rounded-full mt-4 ring-4 ring-green-100 animate-pulse shrink-0" />
@@ -92,7 +107,7 @@ export default function PatientNotifications({ user }) {
             </div>
           ))
         ) : (
-          <div className="p-20 text-center text-gray-400 font-bold uppercase tracking-widest">
+          <div className="p-20 text-center text-gray-400 font-semibold uppercase tracking-widest">
              No notifications yet
           </div>
         )}

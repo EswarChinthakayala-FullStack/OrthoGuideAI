@@ -107,13 +107,156 @@ def send_email_otp(to_email, otp, user_id="N/A", name="User", role="User"):
     except Exception as e:
         logging.error(f"Error sending OTP email to {to_email}: {e}")
 
+def send_patient_update_notification(to_email, name, stage, status, doctor_name="Your Orthodontist"):
+    msg = MIMEMultipart('alternative')
+    msg['Subject'] = f"OrthoGuide - Treatment Updated: {stage}"
+    msg['From'] = "orthoguide.ai@gmail.com"
+    msg['To'] = to_email
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+        .container {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden; }}
+        .header {{ background-color: #10B981; color: white; padding: 30px; text-align: center; }}
+        .content {{ padding: 30px; line-height: 1.6; color: #333333; background-color: #ffffff; }}
+        .footer {{ background-color: #f9fafb; padding: 20px; font-size: 12px; color: #6b7280; text-align: center; border-top: 1px solid #f3f4f6; }}
+        .info-card {{ background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #10B981; }}
+        .label {{ color: #6b7280; font-size: 13px; margin-bottom: 2px; }}
+        .value {{ color: #111827; font-weight: 600; margin-bottom: 10px; }}
+        .brand {{ color: #10B981; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }}
+    </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <div style="font-size: 24px; font-weight: bold;">ORTHOGUIDE</div>
+                <div style="font-size: 14px; opacity: 0.9;">Treatment Update</div>
+            </div>
+            <div class="content">
+                <p style="font-size: 18px; margin-top: 0;">Hello <strong>{name}</strong>,</p>
+                <p>Your doctor has updated your treatment details at <span class="brand">OrthoGuide</span>. Here is the latest status of your journey:</p>
+                
+                <div class="info-card">
+                    <div class="label">NEW TREATMENT STAGE</div>
+                    <div class="value">{stage}</div>
+                    
+                    <div class="label">CURRENT STATUS</div>
+                    <div class="value" style="color: {'#10B981' if status == 'on track' else '#F59E0B' if status == 'attention' else '#EF4444'}; text-transform: uppercase;">{status}</div>
+                    
+                    <div class="label">UPDATED BY</div>
+                    <div class="value">Dr. {doctor_name}</div>
+                </div>
+                
+                <p>Log in to your dashboard to see your updated treatment timeline and care instructions.</p>
+                <p style="font-size: 14px; color: #6b7280;">Keep wearing your aligners consistently for the best results!</p>
+            </div>
+            <div class="footer">
+                <p>&copy; 2026 OrthoGuide AI. All rights reserved.</p>
+                <p>This is an automated message. Please do not reply to this email.</p>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    
+    parts = MIMEText(html_content, 'html')
+    msg.attach(parts)
+
+    sender_email = "orthoguide.ai@gmail.com"
+    app_password = "yynyheghqecpjgds"
+
+    try:
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(sender_email, app_password)
+        server.send_message(msg)
+        server.quit()
+        logging.info(f"Update email sent successfully to {to_email}")
+    except Exception as e:
+        logging.error(f"Error sending update email to {to_email}: {e}")
+def send_welcome_email(to_email, name, user_id, password, role, creator_name="OrthoGuide Admin"):
+    msg = MIMEMultipart('alternative')
+    msg['Subject'] = "Welcome to OrthoGuide - Your Account Credentials"
+    msg['From'] = "orthoguide.ai@gmail.com"
+    msg['To'] = to_email
+
+    # Professional Welcome Email Template
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <style>
+        .container {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden; }}
+        .header {{ background-color: #10B981; color: white; padding: 30px; text-align: center; }}
+        .content {{ padding: 30px; line-height: 1.6; color: #333333; background-color: #ffffff; }}
+        .info-card {{ background-color: #f9fafb; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #10B981; }}
+        .label {{ color: #6b7280; font-size: 13px; margin-bottom: 2px; }}
+        .value {{ color: #111827; font-weight: 600; margin-bottom: 10px; }}
+        .brand {{ color: #10B981; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }}
+        .footer {{ background-color: #f9fafb; padding: 20px; font-size: 12px; color: #6b7280; text-align: center; border-top: 1px solid #f3f4f6; }}
+    </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <div style="font-size: 24px; font-weight: bold;">ORTHOGUIDE</div>
+                <div style="font-size: 14px; opacity: 0.9;">Welcome to the Platform</div>
+            </div>
+            <div class="content">
+                <p style="font-size: 18px; margin-top: 0;">Hello <strong>{name}</strong>,</p>
+                <p>Welcome to <span class="brand">OrthoGuide</span>! An account has been created for you by <strong>{creator_name}</strong>. You can now log in using the credentials below:</p>
+                
+                <div class="info-card">
+                    <div class="label">USER ID / LOGIN ID</div>
+                    <div class="value">{user_id}</div>
+                    
+                    <div class="label">REGISTERED EMAIL</div>
+                    <div class="value">{to_email}</div>
+                    
+                    <div class="label">TEMPORARY PASSWORD</div>
+                    <div class="value">{password}</div>
+                    
+                    <div class="label">ACCOUNT ROLE</div>
+                    <div class="value">{role.upper()}</div>
+                </div>
+                
+                <p>Please log in and change your password immediately in your profile settings for security reasons.</p>
+                <p style="font-size: 14px; color: #6b7280;">We are excited to have you on board!</p>
+            </div>
+            <div class="footer">
+                <p>&copy; 2026 OrthoGuide AI. All rights reserved.</p>
+                <p>This is an automated message. Please do not reply to this email.</p>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    
+    parts = MIMEText(html_content, 'html')
+    msg.attach(parts)
+
+    sender_email = "orthoguide.ai@gmail.com"
+    app_password = "yynyheghqecpjgds"
+
+    try:
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(sender_email, app_password)
+        server.send_message(msg)
+        server.quit()
+        logging.info(f"Welcome email sent successfully to {to_email}")
+    except Exception as e:
+        logging.error(f"Error sending welcome email to {to_email}: {e}")
+
 PATIENT_STAGES = [
-    "Pre-treatment",
-    "Bonding / First Trays",
+    "Initial Consultation",
+    "Bonding/ First Trays",
     "Alignment Phase",
     "Bite Correction",
-    "Finishing and Detailing",
-    "Debonding and Retention"
+    "Finishing & Detailing",
+    "Debonding & Retention"
 ]
 
 class NotificationType(PyEnum):
@@ -140,7 +283,7 @@ def log_request_info():
 
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
-CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 # ---------------------------
 # DATABASE MODELS
@@ -179,7 +322,7 @@ class Patient(db.Model):
     email = db.Column(db.String(100), unique=True)
     password = db.Column(db.String(255))
     status = db.Column(db.String(50), default="on track")
-    treatment_stage = db.Column(db.String(100), default="Pre-treatment")
+    treatment_stage = db.Column(db.String(100), default="Initial Consultation")
     created_by_clinician = db.Column(db.String(50))
     is_active = db.Column(db.Boolean, default=True)
     notes = db.Column(db.Text, nullable=True)
@@ -233,24 +376,25 @@ class PasswordResetOTP(db.Model):
     expires_at = db.Column(db.DateTime)
     verified = db.Column(db.Boolean, default=False)
 
-class PatientNotifications(db.Model):
-    __tablename__ = "patient_notifications"
+class Notification(db.Model):
+    __tablename__ = "notifications"
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.String(50), nullable=False)
-    type = db.Column(
-        Enum(NotificationType, name="notification_type_enum"),
-        nullable=False
-    )
+    user_id = db.Column(db.String(50), nullable=False)
+    role = db.Column(db.String(20), default="patient") # patient, clinician, admin
+    type = db.Column(db.String(50), nullable=False)
     message = db.Column(db.Text, nullable=False)
     related_appointment_id = db.Column(db.Integer, nullable=True)
     report_severity = db.Column(db.Integer, nullable=True)
     clinician_label = db.Column(
-    Enum(ClinicianLabel, name="clinician_label_enum"),
-    nullable=True
-)
+        Enum(ClinicianLabel, name="clinician_label_enum"),
+        nullable=True
+    )
     is_read = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.TIMESTAMP, server_default=db.func.current_timestamp())
+
+    def __init__(self, **kwargs):
+        super(Notification, self).__init__(**kwargs)
 
 class PatientNotificationSettings(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -329,18 +473,20 @@ def send_daily_reminders():
 
             # Oral hygiene
             if settings.oral_hygiene:
-                notif = PatientNotifications(
-                    patient_id=patient.patient_id,
-                    type=NotificationType.ORAL_HYGIENE,
+                notif = Notification(
+                    user_id=patient.patient_id,
+                    role="patient",
+                    type=NotificationType.ORAL_HYGIENE.value,
                     message="Time to maintain your daily oral care!"
                 )
                 db.session.add(notif)
 
             # Appliance care
             if settings.appliance_care:
-                notif = PatientNotifications(
-                    patient_id=patient.patient_id,
-                    type=NotificationType.APPLIANCE_CARE,
+                notif = Notification(
+                    user_id=patient.patient_id,
+                    role="patient",
+                    type=NotificationType.APPLIANCE_CARE.value,
                     message="Check your appliance for any issues and clean it properly!"
                 )
                 db.session.add(notif)
@@ -349,9 +495,10 @@ def send_daily_reminders():
             if settings.appointment:
                 next_app = get_next_appointment(patient.patient_id)
                 if next_app:
-                    notif = PatientNotifications(
-                        patient_id=patient.patient_id,
-                        type=NotificationType.APPOINTMENT,
+                    notif = Notification(
+                        user_id=patient.patient_id,
+                        role="patient",
+                        type=NotificationType.APPOINTMENT.value,
                         message=f"Upcoming appointment on {next_app['date']} at {next_app['time']}"
                     )
                     db.session.add(notif)
@@ -409,8 +556,6 @@ def get_next_appointment(patient_id):
             "type": appointment.appointment_type,
             "clinician_name": clinician_name
         }
-
-    return None
 
 # ---------------------------
 # LOGIN
@@ -486,6 +631,44 @@ def login():
 
     return jsonify({"error": "Invalid role"}), 400
 
+# ---------------------------
+# CHANGE PASSWORD
+# ---------------------------
+
+@app.route("/change_password", methods=["POST"])
+def change_password():
+    data = request.get_json()
+    user_id = data.get("user_id")
+    role = data.get("role")
+    old_pw = data.get("old_password")
+    new_pw = data.get("new_password")
+
+    if not all([user_id, role, old_pw, new_pw]):
+        return jsonify({"error": "Missing required fields"}), 400
+
+    user = None
+    if role == "admin":
+        user = Admin.query.filter_by(admin_id=user_id).first()
+    elif role == "clinician":
+        user = Clinician.query.filter_by(clinician_id=user_id).first()
+    elif role == "patient":
+        user = Patient.query.filter_by(patient_id=user_id).first()
+
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    if not bcrypt.check_password_hash(user.password, old_pw):
+        return jsonify({"error": "Current password is incorrect"}), 401
+
+    user.password = bcrypt.generate_password_hash(new_pw).decode('utf-8')
+    
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify({"message": "Password updated successfully"})
 
 # ---------------------------
 # PATIENT LOGIN
@@ -564,7 +747,81 @@ def get_clinician_profile(clinician_id):
         "phone_number": clinician.phone_number,
         "clinic_address": clinician.clinic_address,
         "license_number": clinician.license_number,
-        "specialization": clinician.specialization
+        "specialization": clinician.specialization,
+        "created_at": clinician.created_at.strftime("%B %d, %Y") if clinician.created_at else "N/A"
+    })
+
+@app.route("/patient/dashboard/<patient_id>", methods=["GET"])
+def get_patient_dashboard_data(patient_id):
+    patient = Patient.query.filter_by(patient_id=patient_id).first()
+    if not patient:
+        return jsonify({"error": "Patient not found"}), 404
+    
+    # Next appointment
+    today_date = datetime.utcnow().date()
+    next_appt = Appointment.query.filter(
+        Appointment.patient_id == patient_id,
+        Appointment.appointment_date >= today_date
+    ).order_by(Appointment.appointment_date.asc(), Appointment.appointment_time.asc()).first()
+    
+    # Doctor name
+    doctor_name = "Your Doctor"
+    if next_appt:
+        clinician = Clinician.query.filter_by(clinician_id=next_appt.clinician_id).first()
+        if clinician:
+            doctor_name = clinician.name
+
+    # Calculate Progress (percent) based on stages (1-6)
+    stages = [
+        "Initial Consultation",
+        "Bonding/ First Trays",
+        "Alignment Phase",
+        "Bite Correction",
+        "Finishing & Detailing",
+        "Debonding & Retention"
+    ]
+    
+    current_stage_idx = 0
+    try:
+        current_stage_idx = stages.index(patient.treatment_stage) + 1
+    except (ValueError, AttributeError):
+        current_stage_idx = 1
+        
+    progress = int((current_stage_idx / len(stages)) * 100)
+    
+    # Timeline
+    timeline = []
+    current_found = False
+    for stage in stages:
+        if stage.lower() == (patient.treatment_stage or "").lower():
+            status = "In Progress"
+            active = True
+            current_found = True
+        elif not current_found:
+            status = "Completed"
+            active = False
+        else:
+            status = "Upcoming"
+            active = False
+            
+        timeline.append({
+            "phase": stage,
+            "status": status,
+            "active": active
+        })
+
+    return jsonify({
+        "name": patient.name,
+        "treatment_phase": patient.treatment_stage,
+        "current_stage_display": f"{current_stage_idx}/{len(stages)}",
+        "progress_percent": progress,
+        "next_appointment": {
+            "date": next_appt.appointment_date.isoformat() if next_appt else None,
+            "time": next_appt.appointment_time if next_appt else None
+        },
+        "doctor_name": doctor_name,
+        "timeline": timeline,
+        "daily_tip": "Keep wearing your aligners consistently for the best treatment outcome!"
     })
 
 @app.route("/patient/profile/<patient_id>", methods=["GET"])
@@ -572,14 +829,16 @@ def get_patient_profile_data(patient_id):
     patient = Patient.query.filter_by(patient_id=patient_id).first()
     if not patient:
         return jsonify({"error": "Patient not found"}), 404
+    
+    # Get doctor name and clinic info
+    doctor_name = "Not Assigned"
+    clinic_address = "No office address found"
+    if patient.created_by_clinician:
+        clinician = Clinician.query.filter_by(clinician_id=patient.created_by_clinician).first()
+        if clinician:
+            doctor_name = clinician.name
+            clinic_address = clinician.clinic_address or clinic_address
 
-    clinician = Clinician.query.filter_by(clinician_id=patient.created_by_clinician).first()
-    
-    # Get clinic address from clinician or admin settings
-    clinic_address = "City Orthodontics, Suite 305"
-    if clinician and clinician.clinic_address:
-        clinic_address = clinician.clinic_address
-    
     return jsonify({
         "patient_id": patient.patient_id,
         "name": patient.name,
@@ -588,15 +847,29 @@ def get_patient_profile_data(patient_id):
         "address": patient.address,
         "status": patient.status,
         "treatment_stage": patient.treatment_stage,
+        "is_active": patient.is_active,
         "current_tray": patient.current_tray,
         "total_trays": patient.total_trays,
-        "compliance": patient.compliance_rate,
-        "doctor_name": clinician.name if clinician else "Not Assigned",
+        "compliance_rate": patient.compliance_rate,
+        "compliance": str(patient.compliance_rate),
         "start_date": patient.start_date.strftime("%B %d, %Y") if patient.start_date else "N/A",
-        "is_active": patient.is_active,
+        "doctor_name": doctor_name,
         "clinic_address": clinic_address
     })
 
+@app.route("/admin/profile/<admin_id>", methods=["GET"])
+def get_admin_profile_data(admin_id):
+    admin = Admin.query.filter_by(admin_id=admin_id).first()
+    if not admin:
+        return jsonify({"error": "Admin not found"}), 404
+
+    return jsonify({
+        "admin_id": admin.admin_id,
+        "name": admin.name,
+        "email": admin.email,
+        "phone": admin.phone_number,
+        "created_at": admin.created_at.strftime("%B %d, %Y") if admin.created_at else "N/A"
+    })
 
 # ---------------------------
 # UPDATE CLINICIAN PROFILE
@@ -962,6 +1235,30 @@ def reset_password():
 
     return jsonify({"message": "Password reset successful"})
 # ---------------------------
+# PUBLIC STATS
+# ---------------------------
+
+@app.route("/public/stats")
+def public_stats():
+    try:
+        total_patients = Patient.query.count()
+        total_clinicians = Clinician.query.count()
+        return jsonify({
+            "total_patients": f"{total_patients}+" if total_patients > 0 else "0",
+            "total_clinicians": f"{total_clinicians}+" if total_clinicians > 0 else "0",
+            "satisfaction_rate": "99%",
+            "support_available": "24/7"
+        })
+    except Exception as e:
+        logging.error(f"Error fetching public stats: {e}")
+        return jsonify({
+            "total_patients": "10,000+",
+            "total_clinicians": "500+",
+            "satisfaction_rate": "99%",
+            "support_available": "24/7"
+        })
+
+# ---------------------------
 # ADMIN DASHBOARD
 # ---------------------------
 
@@ -1264,6 +1561,9 @@ def update_patient():
     if status not in valid_status:
         return jsonify({"error": "Invalid status"}), 400
 
+    # Only notify if stage or status actualy changed
+    is_changed = (stage != patient.treatment_stage) or (status != patient.status)
+
     patient.treatment_stage = stage
     patient.status = status
 
@@ -1274,17 +1574,39 @@ def update_patient():
         updated_by=data.get("clinician_id"),
         notes=data.get("notes", "")
     )
-
     db.session.add(history)
+
+    if is_changed:
+        # Create a notification for the patient
+        notif_msg = f"Your treatment has been updated to '{stage}' and your status is now '{status}'."
+        notification = Notification(
+            user_id=patient.patient_id,
+            role="patient",
+            type="report_issue",
+            message=notif_msg
+        )
+        db.session.add(notification)
 
     try:
         db.session.commit()
+        # After successful commit, send email notification IF CHANGE OCCURRED
+        if is_changed and patient.email:
+            clinician = Clinician.query.filter_by(clinician_id=data.get("clinician_id")).first()
+            doctor_name = clinician.name if clinician else "Your Orthodontist"
+            
+            send_patient_update_notification(
+                to_email=patient.email,
+                name=patient.name,
+                stage=stage,
+                status=status,
+                doctor_name=doctor_name
+            )
     except Exception as e:
         db.session.rollback()
         print(f"Error updating patient {patient.patient_id}: {e}")
         return jsonify({"error": "Failed to update patient"}), 500
 
-    return jsonify({"message": "Patient updated"})
+    return jsonify({"message": "Patient updated and notified"})
 
 # ---------------------------
 # CLINICIAN DEACTIVATE PATIENT
@@ -1318,11 +1640,12 @@ def clinician_send_message():
     if not patient:
         return jsonify({"error": "Patient not found"}), 404
     
-    # Create a notification for the patient using PatientNotifications model
-    notification = PatientNotifications(
-        patient_id=patient.patient_id,
+    # Create a notification for the patient using Notification model
+    notification = Notification(
+        user_id=patient.patient_id,
+        role="patient",
         message=data.get("message", "You have a new message from your clinician."),
-        type=NotificationType.APPOINTMENT
+        type=NotificationType.APPOINTMENT.value
     )
     
     try:
@@ -1490,7 +1813,7 @@ def patient_dashboard(patient_id):
 
     # Generate daily tip based on treatment stage
     daily_tips = {
-        "Pre-treatment": "Start your treatment journey! Remember to clean your teeth before putting on aligners.",
+        "Initial Consultation": "Start your treatment journey! Remember to clean your teeth before putting on aligners.",
         "Phase 1 Treatment": "You're making progress! Wear your aligners for 22+ hours daily for best results.",
         "Phase 2 Treatment": "Great progress! Remember to change your aligners as instructed by your doctor.",
         "Refinement": "Almost there! Keep wearing your aligners to ensure perfect results.",
@@ -1678,9 +2001,10 @@ def add_notification():
             patient.status = "attention" if severity <= 6 else "critical"
             patient.updated_at = datetime.utcnow()
 
-    notif = PatientNotifications(
-        patient_id=patient_id,
-        type=NotificationType(type_),
+    notif = Notification(
+        user_id=patient_id,
+        role="patient",
+        type=type_ if isinstance(type_, str) else type_.value,
         message=message,
         related_appointment_id=appointment_id,
         report_severity=severity,
@@ -1704,28 +2028,31 @@ def add_notification():
     })
 
 
-@app.route("/patient/notifications/<patient_id>")
-def get_notifications(patient_id):
-    filters = request.args.getlist("type")  # ?type=oral_hygiene&type=appointment
-    query = PatientNotifications.query.filter_by(patient_id=patient_id)
+@app.route("/patient/notifications/<user_id>")
+def get_notifications(user_id):
+    role = request.args.get("role", "patient") # Default to patient for backward compatibility
+    filters = request.args.getlist("type")
+    
+    query = Notification.query.filter_by(user_id=user_id, role=role)
 
     if filters:
-         valid_filters = [f for f in filters if f in [e.value for e in NotificationType]]
-         query = query.filter(
-             PatientNotifications.type.in_([NotificationType(v) for v in valid_filters])
-             )
+         valid_filters = [f for f in filters] # Allow all strings for now since we use different types across roles
+         query = query.filter(Notification.type.in_(valid_filters))
 
-    notifications = query.order_by(PatientNotifications.created_at.desc()).all()
+    notifications = query.order_by(Notification.created_at.desc()).all()
 
     result = []
     for n in notifications:
+        # Handle both Enum and String for 'type'
+        type_val = n.type.value if hasattr(n.type, 'value') else n.type
+        
         result.append({
             "id": n.id,
-            "type": n.type.value,
+            "type": type_val,
             "message": n.message,
             "appointment_id": n.related_appointment_id,
             "report_severity": n.report_severity,
-            "clinician_label": n.clinician_label.value if n.clinician_label else None,
+            "clinician_label": n.clinician_label.value if n.clinician_label and hasattr(n.clinician_label, 'value') else n.clinician_label,
             "is_read": n.is_read,
             "created_at": n.created_at.strftime("%Y-%m-%d %H:%M:%S")
         })
@@ -1777,9 +2104,9 @@ def update_notification_settings():
     return jsonify({"message": "Settings updated successfully"})
 
 
-@app.route("/patient/notification/read/<int:notif_id>", methods=["POST"])
+@app.route("/notification/read/<int:notif_id>", methods=["POST"])
 def mark_notification_read(notif_id):
-    notif = PatientNotifications.query.get(notif_id)
+    notif = Notification.query.get(notif_id)
     if not notif:
         return jsonify({"error": "Notification not found"}), 404
 
@@ -1792,8 +2119,35 @@ def mark_notification_read(notif_id):
         logging.error(f"Error marking notification {notif_id} as read: {e}")
         return jsonify({"error": "Failed to mark notification"}), 500
     
-    logging.info(f"Notification {notif_id} marked as read for patient {notif.patient_id}")
+    logging.info(f"Notification {notif_id} marked as read for user {notif.user_id}")
     return jsonify({"message": "Notification marked as read"})
+
+@app.route("/notification/read_all", methods=["POST"])
+def mark_all_notifications_read():
+    data = request.get_json()
+    user_id = data.get("user_id")
+    role = data.get("role", "patient")
+
+    if not user_id:
+        return jsonify({"error": "User ID required"}), 400
+
+    unread_notifs = Notification.query.filter_by(user_id=user_id, role=role, is_read=False).all()
+    for notif in unread_notifs:
+        notif.is_read = True
+
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        logging.error(f"Error marking all notifications read for {user_id}: {e}")
+        return jsonify({"error": "Failed to mark all read"}), 500
+
+    return jsonify({"message": "All notifications marked as read"})
+
+@app.route("/notifications/unread_count/<user_id>/<role>")
+def get_unread_count(user_id, role):
+    count = Notification.query.filter_by(user_id=user_id, role=role, is_read=False).count()
+    return jsonify({"count": count})
 # ---------------------------
 # SCHEDULER SETUP
 # ---------------------------
@@ -2096,18 +2450,57 @@ def get_system_support():
 @app.route("/patient/report_issue", methods=["POST"])
 def report_issue():
     data = request.get_json()
+    patient_id = data.get("patient_id")
+    issue_type = data.get("issue_type")
+    description = data.get("description")
+
     new_issue = IssueReport(
-        patient_id=data.get("patient_id"),
-        issue_type=data.get("issue_type"),
-        description=data.get("description"),
-        photo_url=data.get("photo_url", "")
+        patient_id=patient_id,
+        issue_type=issue_type,
+        description=description,
+        photo_url=data.get("photo_url", "") # Allow photo if provided (for progress checks)
     )
     db.session.add(new_issue)
+
+    # Find the patient to get their assigned clinician
+    patient = Patient.query.filter_by(patient_id=patient_id).first()
+    
+    # 1. Notify the Clinician (Doctor)
+    if patient and patient.created_by_clinician:
+        doctor_notif = Notification(
+            user_id=patient.created_by_clinician,
+            role="clinician",
+            type="report_issue",
+            message=f"Urgent: Patient {patient.name} ({patient_id}) reported a '{issue_type}': {description}"
+        )
+        db.session.add(doctor_notif)
+
+    # 2. Notify ALL Admins
+    admins = Admin.query.all()
+    for admin in admins:
+        admin_notif = Notification(
+            user_id=admin.admin_id,
+            role="admin",
+            type="report_issue",
+            message=f"System Alert: Patient {patient.name if patient else patient_id} reported an issue: {issue_type}"
+        )
+        db.session.add(admin_notif)
+
+    # 3. Notify the Patient (Receipt)
+    patient_notif = Notification(
+        user_id=patient_id,
+        role="patient",
+        type="report_issue",
+        message=f"Your report for '{issue_type}' has been received. Our team will review it shortly."
+    )
+    db.session.add(patient_notif)
+
     try:
         db.session.commit()
-        return jsonify({"message": "Issue reported successfully"})
+        return jsonify({"message": "Issue reported and notifications sent."})
     except Exception as e:
         db.session.rollback()
+        logging.error(f"Error reporting issue for {patient_id}: {e}")
         return jsonify({"error": str(e)}), 500
 
 @app.route("/patient/care_guide/<patient_id>", methods=["GET"])
@@ -2287,6 +2680,7 @@ def admin_reset_user_password():
     data = request.get_json()
     user_id = data.get("id")
     role = data.get("role")
+    new_password = data.get("new_password")
     
     if role == "patient":
         user = Patient.query.filter_by(patient_id=user_id).first()
@@ -2300,11 +2694,16 @@ def admin_reset_user_password():
     if not user:
         return jsonify({"error": "User not found"}), 404
 
-    # Default reset password to phone number or '123456'
-    temp_pw = getattr(user, 'phone_number', '123456')
-    if not temp_pw: temp_pw = '123456'
+    if new_password:
+        pw_to_set = new_password
+        msg = f"Password updated manually for {user.name}."
+    else:
+        # Fallback to default reset
+        pw_to_set = getattr(user, 'phone_number', '123456')
+        if not pw_to_set: pw_to_set = '123456'
+        msg = f"Password reset successfully for {user.name}. The temporary passkey is their registered phone number (or '123456')."
     
-    user.password = bcrypt.generate_password_hash(temp_pw).decode("utf-8")
+    user.password = bcrypt.generate_password_hash(pw_to_set).decode("utf-8")
     
     try:
         db.session.commit()
@@ -2312,7 +2711,7 @@ def admin_reset_user_password():
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
 
-    return jsonify({"message": f"Password reset successfully for {user.name}. The new temporary passkey is their registered phone number (or '123456' if not set)."})
+    return jsonify({"message": msg})
 
 @app.route("/admin/user/create", methods=["POST"])
 def admin_create_user():
@@ -2331,6 +2730,8 @@ def admin_create_user():
     if role == "patient":
         if Patient.query.filter_by(patient_id=user_id).first():
             return jsonify({"error": "Patient ID already exists"}), 400
+        if data.get("email") and Patient.query.filter_by(email=data.get("email")).first():
+            return jsonify({"error": "Patient email already exists"}), 400
         new_user = Patient(
             patient_id=user_id,
             name=data.get("name"),
@@ -2342,6 +2743,8 @@ def admin_create_user():
     elif role == "clinician":
         if Clinician.query.filter_by(clinician_id=user_id).first():
             return jsonify({"error": "Clinician ID already exists"}), 400
+        if data.get("email") and Clinician.query.filter_by(email=data.get("email")).first():
+            return jsonify({"error": "Clinician email already exists"}), 400
         new_user = Clinician(
             clinician_id=user_id,
             name=data.get("name"),
@@ -2354,6 +2757,8 @@ def admin_create_user():
     elif role == "admin":
         if Admin.query.filter_by(admin_id=user_id).first():
             return jsonify({"error": "Admin ID already exists"}), 400
+        if data.get("email") and Admin.query.filter_by(email=data.get("email")).first():
+            return jsonify({"error": "Admin email already exists"}), 400
         new_user = Admin(
             admin_id=user_id,
             name=data.get("name"),
@@ -2367,6 +2772,17 @@ def admin_create_user():
     db.session.add(new_user)
     try:
         db.session.commit()
+        
+        # Send welcome email with credentials
+        send_welcome_email(
+            to_email=data.get("email"),
+            name=data.get("name"),
+            user_id=user_id,
+            password=temp_pw,
+            role=role,
+            creator_name=data.get("creator_name", "System Admin")
+        )
+        
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
@@ -2454,11 +2870,32 @@ def get_all_users():
     
     result = []
     for p in patients:
-        result.append({"id": p.patient_id, "name": p.name, "email": p.email, "role": "patient", "status": "Active" if p.is_active else "Inactive", "lastLogin": "N/A"})
+        result.append({
+            "id": p.patient_id, 
+            "name": p.name, 
+            "email": p.email, 
+            "role": "patient", 
+            "status": "Active" if p.is_active else "Inactive", 
+            "createdAt": p.created_at.strftime("%b %d, %Y") if p.created_at else "N/A"
+        })
     for c in clinicians:
-        result.append({"id": c.clinician_id, "name": c.name, "email": c.email, "role": "clinician", "status": "Active" if c.is_active else "Inactive", "lastLogin": "N/A"})
+        result.append({
+            "id": c.clinician_id, 
+            "name": c.name, 
+            "email": c.email, 
+            "role": "clinician", 
+            "status": "Active" if c.is_active else "Inactive", 
+            "createdAt": c.created_at.strftime("%b %d, %Y") if c.created_at else "N/A"
+        })
     for a in admins:
-        result.append({"id": a.admin_id, "name": a.name, "email": a.email, "role": "admin", "status": "Active", "lastLogin": "N/A"})
+        result.append({
+            "id": a.admin_id, 
+            "name": a.name, 
+            "email": a.email, 
+            "role": "admin", 
+            "status": "Active", 
+            "createdAt": a.created_at.strftime("%b %d, %Y") if a.created_at else "N/A"
+        })
         
     return jsonify(result)
 
@@ -2516,9 +2953,32 @@ def resolve_system_alert(alert_id):
     alert = IssueReport.query.get(alert_id)
     if not alert:
         return jsonify({"error": "Alert not found"}), 404
+    
     alert.status = "Resolved"
-    db.session.commit()
-    return jsonify({"message": "Alert marked as resolved"})
+    
+    # Also mark corresponding notifications as read for admins
+    # We search for notifications for any admin that mention this patient
+    try:
+        patient = Patient.query.get(alert.patient_id)
+        search_term = f"%Patient {patient.name if patient else alert.patient_id}%"
+        
+        related_notifs = Notification.query.filter(
+            Notification.role == "admin",
+            Notification.type == "report_issue",
+            Notification.message.like(search_term),
+            Notification.is_read == False
+        ).all()
+        
+        for n in related_notifs:
+            n.is_read = True
+            
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        logging.error(f"Error resolving alert {alert_id}: {e}")
+        return jsonify({"error": "Failed to resolve alert"}), 500
+        
+    return jsonify({"message": "Alert marked as resolved and notifications cleared"})
 
 @app.route("/clinician/dashboard/<clinician_id>", methods=["GET"])
 def get_clinician_dashboard(clinician_id):
@@ -2558,6 +3018,9 @@ def clinician_add_patient():
     if Patient.query.filter_by(patient_id=patient_id).first():
         return jsonify({"error": "Patient ID already exists"}), 400
         
+    if data.get("email") and Patient.query.filter_by(email=data.get("email")).first():
+        return jsonify({"error": "Patient email already exists"}), 400
+        
     temp_pw = data.get("phone_number", "123456")
     hashed_pw = bcrypt.generate_password_hash(temp_pw).decode("utf-8")
     
@@ -2568,11 +3031,26 @@ def clinician_add_patient():
         phone_number=data.get("phone_number"),
         password=hashed_pw,
         created_by_clinician=clinician_id,
-        treatment_stage=data.get("treatment_stage", "Pre-treatment"),
-        status="On Track"
+        treatment_stage=data.get("treatment_stage", "Initial Consultation"),
+        status="on track"
     )
     db.session.add(new_patient)
     db.session.commit()
+    
+    # Send welcome email with credentials
+    creator_name = data.get("creator_name", "Your Clinician")
+    if creator_name and not creator_name.lower().startswith("dr."):
+        creator_name = f"Dr. {creator_name}"
+
+    send_welcome_email(
+        to_email=data.get("email"),
+        name=data.get("name"),
+        user_id=patient_id,
+        password=temp_pw,
+        role="patient",
+        creator_name=creator_name
+    )
+    
     return jsonify({"message": "Patient added successfully", "patient": {"name": new_patient.name, "id": new_patient.patient_id}})
 
 @app.route("/clinician/schedule/add", methods=["POST"])
@@ -2607,109 +3085,22 @@ def clinician_add_schedule():
 # RUN SERVER
 # ---------------------------
 
-# ---------------------------
-# OLLAMA LLM INTEGRATION
-# ---------------------------
-import requests
 
-# Simple in-memory cache for LLM responses
-ollama_cache = {}
-
-def get_ollama_response(prompt, model="qwen3:4b"):
-    """
-    Get response from Ollama LLM server.
-    Caches responses to improve speed for repeated questions.
-    Uses 'keep_alive' to keep model in memory.
-    """
-    ollama_url = "http://localhost:11434/api/generate"
-    
-    # Check cache first
-    cache_key = f"{model}:{prompt}"
-    if cache_key in ollama_cache:
-        print(f"DEBUG: Returning cached response for: {prompt[:50]}...", flush=True)
-        return ollama_cache[cache_key]
-
-    # Context for the orthodontic chatbot
-    context = """You are an orthodontic AI assistant for a dental clinic called OrthoGuide. 
-You help patients with questions about their aligner treatment, oral hygiene, 
-appointment scheduling, and general orthodontic care. Be friendly, helpful, and concise.
-If asked about medical advice, always recommend consulting with their clinician."""
-    
-    full_prompt = f"{context}\n\nUser: {prompt}\n\nAssistant:"
-    
-    try:
-        response = requests.post(
-            ollama_url,
-            json={
-                "model": model,
-                "prompt": full_prompt,
-                "stream": False,
-                "keep_alive": "30m", # Keep model in memory for 30 minutes
-                "options": {
-                    "temperature": 0.7,
-                    "top_p": 0.9
-                }
-            },
-            timeout=120 # Increased timeout for slow models
-        )
-        
-        if response.status_code == 200:
-            answer = response.json().get("response", "")
-            # Save to cache
-            ollama_cache[cache_key] = answer
-            return answer
-        else:
-            return None
-    except Exception as e:
-        print(f"Ollama error: {e}")
-        return None
 
 
 @app.route("/patient/chatbot", methods=["POST"])
 def patient_chatbot():
     data = request.get_json()
-    user_message = data.get("message", "")
+    user_message = data.get("message", "").strip()
     patient_id = data.get("patient_id", "")
     
     if not user_message:
         return jsonify({"answer": "Please say something!"}), 400
     
-    source = "faq"
-    answer = ""
-    
-    # First try Ollama LLM (Qwen3:4B)
-    llm_response = get_ollama_response(user_message)
-    
-    if llm_response:
-        answer = llm_response
-        source = "llm"
-    else:
-        # Fallback to FAQ if Ollama is not available
-        results = find_faq_answer(user_message)
-        answer = results[0]["answer"] if results else "I'm sorry, I don't have an answer for that. Please try again or contact your clinician."
-    
-    # Save message to database
-    if patient_id:
-        try:
-            # Save patient's message
-            chat_msg_patient = ChatMessage(
-                patient_id=patient_id,
-                message=user_message,
-                sender='patient'
-            )
-            db.session.add(chat_msg_patient)
-            
-            # Save bot's response
-            chat_msg_bot = ChatMessage(
-                patient_id=patient_id,
-                message=answer,
-                sender='bot'
-            )
-            db.session.add(chat_msg_bot)
-            db.session.commit()
-        except Exception as e:
-            print(f"Error saving chat message: {e}")
-            db.session.rollback()
+    # Use FAQ Chatbot Engine instead of LLM
+    results = find_faq_answer(user_message)
+    answer = results[0]["answer"] if results else "I'm sorry, I don't have an answer for that. Please try again or contact your clinician."
+    source = "FAQ"
     
     return jsonify({
         "answer": answer,

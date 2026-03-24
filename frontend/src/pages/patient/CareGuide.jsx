@@ -97,7 +97,7 @@ export default function CareGuide({ user }) {
             })}
           </div>
 
-          <div className="bg-blue-50 border border-blue-100 rounded-xl p-6 mt-6">
+          <div className="bg-blue-50 border border-blue-100 rounded-md p-6 mt-6">
             <h3 className="text-sm font-bold text-blue-900 flex items-center gap-2 mb-2"><Info size={16} /> Pro Tip</h3>
             <p className="text-sm text-blue-800 leading-relaxed">
               When switching to a new tray, do it right before going to bed. Taking ibuprofen (if approved by your doctor) 30 minutes before the switch can help minimize initial discomfort.
@@ -111,7 +111,7 @@ export default function CareGuide({ user }) {
 
 function GuideCard({ icon, title, description }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:border-green-300 transition-colors group">
+    <div className="bg-white border border-gray-200 rounded-md p-6 shadow-sm hover:border-green-300 transition-colors group">
       <div className="text-green-600 mb-4 bg-green-50 w-12 h-12 rounded-full flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition-colors">
         {icon}
       </div>

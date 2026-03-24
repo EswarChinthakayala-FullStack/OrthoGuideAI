@@ -178,11 +178,21 @@ class DashboardActivity : AppCompatActivity() {
                         }
                         
                         findViewById<TextView>(R.id.tv_appt_title)?.text = appt.type ?: "Checkup"
-                        val details = "${appt.time ?: "TBD"} • ${appt.clinicianName ?: "Doctor"}"
+                        val details = "${appt.time ?: "TBD"} • ${appt.clinicianName ?: data.doctorName ?: "Doctor"}"
                         findViewById<TextView>(R.id.tv_appt_details)?.text = details
                     } else {
                         findViewById<TextView>(R.id.tv_appt_title)?.text = "No Upcoming"
                         findViewById<TextView>(R.id.tv_appt_details)?.text = "No appointments scheduled"
+                    }
+
+                    // Update daily tip if available
+                    data.dailyTip?.let { tip ->
+                        findViewById<TextView>(R.id.tv_daily_tip)?.text = tip
+                    }
+
+                    // Update doctor name
+                    data.doctorName?.let { doctor ->
+                        findViewById<TextView>(R.id.tv_doctor_name)?.text = "Dr. $doctor"
                     }
                 } else {
                     // Fallback to default progress
